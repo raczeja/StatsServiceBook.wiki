@@ -6,7 +6,7 @@
 
 Use this when your Strava API subscription lapses (or when the Club Activities API is deprecated after 2026-09-01).
 
-See [Data-Source-Scrape-Mode](Data-Source-Scrape-Mode.md) for complete step-by-step instructions. Summary:
+See [Data-Source-Scrape-Mode](Data-Source-Scrape-Mode) for complete step-by-step instructions. Summary:
 
 1. Get a `_strava4_session` cookie from your browser DevTools
 2. Set `STRAVA_MY_SOURCE="scrape"` and `STRAVA_SESSION_COOKIE="..."` in `/etc/strava-my-activities.conf` (for My Activities), or `STRAVA_SOURCE="scrape"` and `STRAVA_SESSION_COOKIE="..."` in `/etc/strava-leaderboard.conf` (for the club leaderboard)
@@ -44,7 +44,7 @@ HEALTHSYNC_IMPORT_STRAVA_STORE="/usr/lib/strava-my-activities/activities.ndjson"
 
 (Adjust the path if your `STRAVA_MY_STATE_DIR` differs — the default on this project's router is `/mnt/sda5/strava-my-activities/`.)
 
-Also fill in your Google OAuth credentials and `DRIVE_FOLDER_ID`. See [Data-Source-HealthSync](Data-Source-HealthSync.md) for the full Google OAuth setup.
+Also fill in your Google OAuth credentials and `DRIVE_FOLDER_ID`. See [Data-Source-HealthSync](Data-Source-HealthSync) for the full Google OAuth setup.
 
 **2. Run once — imports Strava history, downloads new HealthSync activities, renders HTML:**
 

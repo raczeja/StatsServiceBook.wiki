@@ -100,7 +100,7 @@ vi /etc/strava-leaderboard.conf    # fill in client id/secret, refresh token, cl
 strava-leaderboard                 # run once now to verify
 ```
 
-Browse to `http://<router-ip>/strava/`. For credentials setup see [Data-Source-Strava-API](Data-Source-Strava-API.md) or [Data-Source-Scrape-Mode](Data-Source-Scrape-Mode.md).
+Browse to `http://<router-ip>/strava/`. For credentials setup see [Data-Source-Strava-API](Data-Source-Strava-API) or [Data-Source-Scrape-Mode](Data-Source-Scrape-Mode).
 
 **My Activities:**
 
@@ -119,7 +119,7 @@ vi /etc/healthsync-activities.conf  # fill in GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SE
 healthsync-activities               # run once now to verify
 ```
 
-See [Data-Source-HealthSync](Data-Source-HealthSync.md) for the Google OAuth setup steps.
+See [Data-Source-HealthSync](Data-Source-HealthSync) for the Google OAuth setup steps.
 
 ## Step 5 — Verify it ran
 

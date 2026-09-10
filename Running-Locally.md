@@ -61,7 +61,7 @@ cp config-my.example my-activities.conf
 
 Edit `my-activities.conf` and set:
 
-- `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` — your Strava credentials (see [Data-Source-Strava-API](Data-Source-Strava-API.md))
+- `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` — your Strava credentials (see [Data-Source-Strava-API](Data-Source-Strava-API))
 - `STRAVA_MY_STATE_DIR="/state"` — change from the OpenWrt default
 - `STRAVA_MY_BIKE_DATA="/state/bike-service.json"` — change from the OpenWrt default
 - Leave all other paths at their defaults
@@ -104,7 +104,7 @@ cp config-healthsync.example healthsync.conf
 
 Edit `healthsync.conf` and set:
 
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` — see [Data-Source-HealthSync](Data-Source-HealthSync.md)
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` — see [Data-Source-HealthSync](Data-Source-HealthSync)
 - `DRIVE_FOLDER_ID` — the ID from the Drive folder URL
 - `HEALTHSYNC_STATE_DIR="/state"` — change from the OpenWrt default
 - `HEALTHSYNC_BIKE_DATA="/state/bike-service.json"`

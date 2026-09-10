@@ -65,7 +65,7 @@ Keep `STRAVA_STATE_DIR` off `/tmp` and `/var` — both are RAM (tmpfs) on OpenWr
 
 `strava-my-activities.sh` and `healthsync-activities.sh` have separate NDJSON stores (different state directories), so there is no storage duplication. However, both write to the same web directory (`/www/strava/me`) by default — whichever runs last overwrites `activities.json` and all HTML. The dashboard ends up showing only that source's activities.
 
-To run both side-by-side you would need to point them at different web directories and serve at different URLs. In practice: run `strava-my-activities` while you still have API access, then switch cron to `healthsync-activities` when it ends. See [Switching-Data-Sources](Switching-Data-Sources.md) for migration steps.
+To run both side-by-side you would need to point them at different web directories and serve at different URLs. In practice: run `strava-my-activities` while you still have API access, then switch cron to `healthsync-activities` when it ends. See [Switching-Data-Sources](Switching-Data-Sources) for migration steps.
 
 ### CGI must be served
 

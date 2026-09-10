@@ -126,4 +126,4 @@ Set in the config or pass as an environment variable. Useful after editing a das
 
 ## Switching from Strava to HealthSync
 
-See [Switching-Data-Sources](Switching-Data-Sources.md) for migration steps that preserve your full Strava history.
+See [Switching-Data-Sources](Switching-Data-Sources) for migration steps that preserve your full Strava history.
