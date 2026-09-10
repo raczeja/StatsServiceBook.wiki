@@ -1,0 +1,134 @@
+# Features
+
+---
+
+## My Activities dashboard
+
+The `/athlete/activities` endpoint returns full activity objects with real Strava IDs and real `start_date_local` dates — no approximation. Activities are deduped by Strava ID.
+
+- **Sortable table** — distance, time, stopped time, elevation, avg/max speed, **VAM** (vertical ascent rate in m/h), avg HR, avg power, work in kJ. Power / HR / VAM columns show "—" when the activity doesn't carry that data.
+- **Year / month / sport-type filters** — all client-side; the page fetches a single `activities.json` and filters in the browser.
+- **Period "bests" strip** — longest ride, most climbing, fastest avg speed, best VAM, most work — recomputed for the current filter selection.
+- **Monthly bar charts** — distance, time, and elevation per month for the selected year.
+
+---
+
+## Activity detail page
+
+Once an activity has its cached detail file (`GET /activities/{id}`), its name in the dashboard links to `activity.html?id=<id>`.
+
+**Stat cards:** distance, time, stopped time, pace/speed, elevation gain, **VAM**, climb per km, avg/max HR, avg/max cadence, avg power, **normalized power**, **variability index**, work (kJ), calories, relative effort, temperature + weather icon + feels-like + source badge (`hist` / `fcst` / `device`), wind speed + direction arrow, precipitation, gear name.
+
+Cycling-specific metrics (VAM, power, work) appear only when present. The temperature badge distinguishes device-sensor readings from Open-Meteo historical/forecast values.
+
+**Charts** (each shown only when the activity carries that data):
+- Interactive **route map** — Leaflet + OpenStreetMap tiles; needs internet in the viewing browser
+- **Per-km splits** bar chart
+- **Elevation** profile chart
+- **Heart rate** chart
+- **Cadence** chart
+
+**Links:** "Raw JSON" and "Open on Strava" are always shown.
+
+### Weather data
+
+For each activity, temperature (actual + feels-like), wind speed + direction, WMO weather code (rendered as an emoji), and precipitation are fetched from [Open-Meteo](https://open-meteo.com/) using the activity's date and GPS start location.
+
+- The ERA5 archive API is tried first (covers dates up to ~5 days ago); the forecast API is the fallback for very recent activities.
+- Device-sensor temperature from Strava is preserved as-is with a "device" badge.
+- Both Strava and HealthSync / Magene activities receive weather fields.
+
+---
+
+## Club leaderboard
+
+Strava's `/clubs/{id}/activities` feed returns **no dates and no activity IDs** — it's just recent activity. The script works around this by accumulating a persistent NDJSON store and stamping each newly seen activity with today's date as "first seen". In scrape mode, real activity dates are available directly.
+
+- **Month / year filter** — defaults to the current month; filter back through full accumulated history.
+- **Multiple clubs** — set `STRAVA_CLUB_IDS="123456,789012"` (comma-separated); each club gets its own store and per-club leaderboard JSON; the dashboard lets you switch between them.
+- **Ranking** — grouped by athlete, summed distance / time / elevation, ranked by total distance, avg speed in km/h.
+- **Scrape mode** — uses the same internal feed endpoint Strava's web app uses; gives real activity dates and IDs. Required after the Club Activities API was deprecated in September 2026.
+
+---
+
+## Personal stats
+
+A separate page at `/strava/me/stats.html` (linked from the My Activities header).
+
+- **KPI cards** — total distance, time, elevation, activity count, avg speed for the selected sport + year filter.
+- **Year overview table** — one row per year.
+- **Monthly breakdown** — bar chart + table.
+- **Year-over-year km/month heatmap** — all years × all months in a single grid.
+- **Personal records** — longest, most climbing, fastest avg speed, best VAM, most work — all-time for the selected sport.
+- **Sport breakdown** — distance and time per sport type.
+- **Day-of-week chart** — average distance per day of week.
+
+All computed client-side from `activities.json`.
+
+---
+
+## Bike service tracker
+
+A read/write page at `/strava/me/bike.html`. All other pages are static; this one saves data through a CGI.
+
+### Mileage
+
+Every mileage figure is computed live in the browser from `activities.json`: cumulative distance of outdoor `Ride` activities up to a chosen date. A calendar picker (default: today) lets you pick any date and mileage auto-recomputes instantly. Map a bike to a Strava **gear** and only that bike's rides count; leave it unmapped and all rides are attributed.
+
+### Parts and service history
+
+Each part records the date it was fitted and the bike's mileage at that moment. You can:
+
+- **Service** a part — logs date, current mileage, and a free-text note.
+- **Replace** a part — the old part moves to an **Archived** section with final mileage and calendar duration ("1 year 5 months 2 weeks"); optionally a successor is fitted on the same day.
+
+### Multiple service types per part
+
+Each part can have one or more named service types — e.g. a chain can have "Clean & Lube" (every 500 km) and "Replace" (every 2 000 km). Each type has its own independent thresholds:
+
+- **km threshold** — distance since last service of that type
+- **hours threshold** — riding time since last service
+- **calendar-time threshold** — N weeks / months / years (useful for suspension, cables, or time-based intervals regardless of riding distance)
+
+All three thresholds combine: the highest percentage of the three drives the progress bar. Once any type exceeds 100 % its row is highlighted in yellow. Existing single-threshold parts are migrated to a single "Service" type automatically on first load.
+
+### Multiple bikes
+
+Track as many bikes as you like; each is a separate tab. The initial bike name is set by `STRAVA_MY_DEFAULT_BIKE_NAME` in the config and is used only as a seed when no bikes are stored yet.
+
+### CGI and data store
+
+The page reads and writes `bike-service.json` through a tiny POSIX-sh CGI installed to `STRAVA_MY_CGI_DIR` (default `/www/cgi-bin`). The CGI is the only writer — daily cron runs that regenerate `bike.html` never touch your data. No auth: open-on-the-LAN, intended for a private home router only.
+
+---
+
+## Data management
+
+### Historical sync
+
+Each run reconciles the activity store against the feed:
+
+- Renamed rides, corrected sport types, recalculated distance/time are updated in place.
+- Activities deleted on Strava are pruned from the dashboard (cached detail file removed; changed activities have their detail re-fetched).
+- Deletion is conservative — only happens when the run reached the end of the feed, or within the date window actually fetched on a capped run. An empty feed never prunes.
+- Set `STRAVA_MY_PRUNE_DELETED=0` to disable deletions (additions and in-place updates still apply).
+
+### Per-activity detail backfill
+
+Beyond the summary feed, each run fetches the full activity object for activities that don't yet have a detail file. Because Strava's read API is rate-limited (100 req / 15 min, 1 000 / day), it fetches at most `STRAVA_MY_DETAIL_MAX_PER_RUN` new files per run (newest first). History backfills gradually; activities Strava reports gone (HTTP 404/410) are recorded in a skip list and not retried.
+
+### Scrape mode — GPX export and cookie health banner
+
+In scrape mode the script fetches each activity's HTML page and extracts stats from Strava's embedded bootstrap data. It also downloads the GPX export per activity so the Leaflet route map works.
+
+The My Activities dashboard shows a **colour-coded banner** indicating when the `_strava4_session` cookie was last verified and when it will expire (~30 days). Green = fresh, amber = expiring soon, red = expired.
+
+### HealthSync + Magene dual-source detection
+
+When both a Magene FIT file and a HealthSync watch export cover the same ride (start times within ±10 min, end times within ±5 min), the two records are **merged**:
+
+- Watch record keeps its **heart-rate data** (which the Magene doesn't have).
+- Watch record gains the Magene's **wheel-sensor–accurate distance**, speed, cadence, and elevation.
+- Merged record carries `dual_source: true` and a `magene_id` back-reference.
+
+For a standalone Magene activity (no matching watch record), distance is extracted directly from the FIT binary's odometer field — wheel-sensor accuracy. Falls back to GPS Haversine if the FIT doesn't contain usable odometer data.

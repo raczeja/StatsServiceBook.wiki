@@ -6,6 +6,7 @@ Router-native activity stats and bike service tracker. POSIX shell scripts + cur
 
 | Page | Description |
 | ---- | ----------- |
+| [Features](Features) | Detailed description of every feature across all five pages |
 | [Installation](Installation) | Full install guide: copy repo, run install.sh, edit config, verify, scheduling |
 | [Data-Source-Strava-API](Data-Source-Strava-API) | Create a Strava API app, one-time OAuth flow, token handling |
 | [Data-Source-Scrape-Mode](Data-Source-Scrape-Mode) | My Activities scrape mode and Club leaderboard scrape mode — session cookie, no subscription needed |
