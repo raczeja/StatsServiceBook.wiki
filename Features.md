@@ -68,7 +68,7 @@ All computed client-side from `activities.json`.
 ---
 
 ## Bike service tracker
-
+![bike-service](https://github.com/raczeja/StatsServiceBook/blob/main/test/screenshots/bike-service.png)
 A read/write page at `/strava/me/bike.html`. All other pages are static; this one saves data through a CGI.
 
 ### Mileage
@@ -76,14 +76,16 @@ A read/write page at `/strava/me/bike.html`. All other pages are static; this on
 Every mileage figure is computed live in the browser from `activities.json`: cumulative distance of outdoor `Ride` activities up to a chosen date. A calendar picker (default: today) lets you pick any date and mileage auto-recomputes instantly. Map a bike to a Strava **gear** and only that bike's rides count; leave it unmapped and all rides are attributed.
 
 ### Parts and service history
-
+![bike-modal-service-part](https://github.com/raczeja/StatsServiceBook/blob/main/test/screenshots/bike-modal-service-part.png)
 Each part records the date it was fitted and the bike's mileage at that moment. You can:
 
 - **Service** a part — logs date, current mileage, and a free-text note.
 - **Replace** a part — the old part moves to an **Archived** section with final mileage and calendar duration ("1 year 5 months 2 weeks"); optionally a successor is fitted on the same day.
 
-### Multiple service types per part
 
+
+### Multiple service types per part
+![bike-modal-add-part](https://github.com/raczeja/StatsServiceBook/blob/main/test/screenshots/bike-modal-add-part.png)
 Each part can have one or more named service types — e.g. a chain can have "Clean & Lube" (every 500 km) and "Replace" (every 2 000 km). Each type has its own independent thresholds:
 
 - **km threshold** — distance since last service of that type
