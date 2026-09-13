@@ -104,6 +104,19 @@ The currency code is set by `STRAVA_MY_CURRENCY` in `/etc/strava-my-activities.c
 
 Track as many bikes as you like; each is a separate tab. The initial bike name is set by `STRAVA_MY_DEFAULT_BIKE_NAME` in the config and is used only as a seed when no bikes are stored yet.
 
+### Email alerts
+
+The **"Email alert when service threshold is reached"** checkbox is always visible in the *Add / Edit part* modal. Tick it for any part you want to be notified about. Emails are only sent when `STRAVA_MY_BIKE_EMAIL` is set in `/etc/strava-my-activities.conf`; until then the checkbox shows a small grey hint `(set STRAVA_MY_BIKE_EMAIL to enable)`.
+
+| Threshold % | Behaviour |
+| ----------- | --------- |
+| ≥ 90 %      | **WARNING** email — service due soon |
+| ≥ 100 %     | **ALERT** email — service overdue; re-sends every 7 days while still overdue |
+
+Each tier fires exactly once per threshold crossing — you won't receive the same warning every day. When a part is serviced and the % drops back below 90 %, the tier resets so you'll be warned again next cycle.
+
+Notification state is tracked in `$STATE_DIR/bike-email-state.json`. Requires `STRAVA_EMAIL_SMTP` and `STRAVA_EMAIL_USER` to be set (same format as the monthly leaderboard email). See [Email Notifications](Email-Notifications) for SMTP setup.
+
 ### CGI and data store
 
 The page reads and writes `bike-service.json` through a tiny POSIX-sh CGI installed to `STRAVA_MY_CGI_DIR` (default `/www/cgi-bin`). The CGI is the only writer — daily cron runs that regenerate `bike.html` never touch your data. No auth: open-on-the-LAN, intended for a private home router only.

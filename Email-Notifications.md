@@ -1,12 +1,47 @@
 # Email Notifications
 
-Two optional email features are built in. Both are no-ops when not configured. All settings go in `/etc/strava-leaderboard.conf`.
+Three optional email features are built in. All are no-ops when not configured.
+
+---
+
+## Bike service alerts
+
+Sends a plain-text warning or alert when a tracked bike part crosses a service threshold. Runs as part of the nightly `strava-my-activities` cron job. Settings go in `/etc/strava-my-activities.conf`.
+
+### Configuration
+
+```sh
+# /etc/strava-my-activities.conf
+
+# Recipient(s) — comma-separated. Leave empty to disable.
+STRAVA_MY_BIKE_EMAIL="you@example.com"
+
+# SMTP settings (same format as the leaderboard email below)
+STRAVA_EMAIL_SMTP="smtps://smtp.gmail.com:465"
+STRAVA_EMAIL_USER="your.address@gmail.com:xxxx-xxxx-xxxx-xxxx"
+STRAVA_EMAIL_FROM="your.address@gmail.com"   # optional, defaults to STRAVA_EMAIL_USER
+```
+
+After setting `STRAVA_MY_BIKE_EMAIL`, open `bike.html` in your browser, click **Edit** on any part, and tick **"Email alert when service threshold is reached"**. The checkbox only appears when the email address is configured.
+
+### Alert tiers
+
+| Threshold % | Subject prefix | Frequency |
+| ----------- | -------------- | --------- |
+| ≥ 90 %      | `[WARNING]`    | Once per threshold crossing |
+| ≥ 100 %     | `[ALERT]`      | Once on crossing; re-sends every 7 days while still overdue |
+
+Each email lists all affected parts with their current %, ridden km, riding hours, and days since last service.
+
+### State tracking
+
+Alert state is stored in `$STATE_DIR/bike-email-state.json`. When a part is serviced and drops back below 90 %, its tier resets automatically — you'll receive a fresh warning the next time the threshold is approached.
 
 ---
 
 ## Monthly leaderboard email
 
-On the 1st of each month at 08:00, `/usr/bin/strava-email-monthly` sends a plain-text leaderboard for the previous month (one section per club) to every address in `STRAVA_EMAIL_TO`. Each address receives a separate email.
+On the 1st of each month at 08:00, `/usr/bin/strava-email-monthly` sends a plain-text leaderboard for the previous month (one section per club) to every address in `STRAVA_EMAIL_TO`. Each address receives a separate email. Settings go in `/etc/strava-leaderboard.conf`.
 
 ### Configuration
 
