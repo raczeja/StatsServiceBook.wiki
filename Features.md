@@ -79,8 +79,8 @@ Every mileage figure is computed live in the browser from `activities.json`: cum
 ![bike-modal-service-part](https://github.com/raczeja/StatsServiceBook/blob/main/test/screenshots/bike-modal-service-part.png)
 Each part records the date it was fitted and the bike's mileage at that moment. You can:
 
-- **Service** a part — logs date, current mileage, and a free-text note.
-- **Replace** a part — the old part moves to an **Archived** section with final mileage and calendar duration ("1 year 5 months 2 weeks"); optionally a successor is fitted on the same day.
+- **Service** a part — logs date, current mileage, a free-text note, and an optional service cost.
+- **Replace** a part — the old part moves to an **Archived** section with final mileage and calendar duration ("1 year 5 months 2 weeks"); optionally a successor is fitted on the same day with its purchase cost recorded.
 
 
 
@@ -93,6 +93,12 @@ Each part can have one or more named service types — e.g. a chain can have "Cl
 - **calendar-time threshold** — N weeks / months / years (useful for suspension, cables, or time-based intervals regardless of riding distance)
 
 All three thresholds combine: the highest percentage of the three drives the progress bar. Once any type exceeds 100 % its row is highlighted in yellow. Existing single-threshold parts are migrated to a single "Service" type automatically on first load.
+
+### Cost tracking
+
+Each part has an optional **purchase cost** field, and each service record has an optional **service cost** field. When any cost is recorded the bike header shows a **Total cost** summary. When costs span more than one year a collapsible **By year** breakdown appears.
+
+The currency code is set by `STRAVA_MY_CURRENCY` in `/etc/strava-my-activities.conf` (default `PLN`). It is appended to every displayed amount — e.g. `25.00 PLN` or `12.50 EUR`. Costs are stored as plain numbers in `bike-service.json`; changing the currency config only changes the label shown in the browser.
 
 ### Multiple bikes
 
