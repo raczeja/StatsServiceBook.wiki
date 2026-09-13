@@ -14,6 +14,8 @@
 | **My Activities dashboard** | `http://<router-ip>/strava/me/` |
 | **Activity detail page** | `http://<router-ip>/strava/me/activity.html?id=<id>` |
 | **Personal stats summary** | `http://<router-ip>/strava/me/stats.html` |
+| **Activity heatmap** | `http://<router-ip>/strava/me/heatmap.html` |
+| **Heatmap GPS data** | `http://<router-ip>/strava/me/heatmap.json` (sampled track points) |
 | **Bike service tracker** | `http://<router-ip>/strava/me/bike.html` |
 | **Bike service CGI (read/write)** | `http://<router-ip>/cgi-bin/bike-service` |
 | **Bike service data store** | `$STRAVA_MY_BIKE_DATA` (default `$STRAVA_MY_STATE_DIR/bike-service.json`) |

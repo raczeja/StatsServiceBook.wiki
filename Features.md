@@ -75,6 +75,23 @@ All computed client-side from `activities.json`.
 
 ---
 
+## Activity heatmap
+
+![heatmap](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/heatmap.png)
+
+A full-viewport page at `/strava/me/heatmap.html` (linked from the My Activities header and footer).
+
+- **Leaflet.heat overlay** — all GPS-tracked activities rendered as a heat layer. Routes you ride frequently appear brighter (blue → orange → yellow gradient).
+- **Period filter** — Last 3 months (default), Last 30 days, Last 7 days, All time, or individual years built dynamically from your data.
+- **Sport-type filter** — defaults to Ride; built dynamically from unique sport types in your data; "All sports" shows everything.
+- **City labels** — Esri World Dark Gray Reference tile layer on a custom pane (z-index 450, above the heat canvas) so city and road names stay readable. Removed automatically if the base layer falls back to OpenStreetMap (which includes built-in labels).
+- **Dark basemap** — Esri World Dark Gray Base (free, no API key required); falls back to OSM on tile error.
+- **Activity + point count** shown in the top bar; map auto-fits to the visible tracks.
+
+`heatmap.json` is generated alongside the other pages on each cron run. Every 10th GPS track point is sampled (~11 m precision) to keep the file small. Generation runs last so the dashboard, stats, and other pages are available immediately.
+
+---
+
 ## Bike service tracker
 ![bike-service](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-service.png)
 A read/write page at `/strava/me/bike.html`. All other pages are static; this one saves data through a CGI.
