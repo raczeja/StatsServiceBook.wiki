@@ -33,6 +33,41 @@ Note: on this project's router the state directories are under `/mnt/sda5/` (USB
 
 ---
 
+## Cron self-healing
+
+Every nightly cron job is wrapped by `/usr/bin/strava-cron-guard`. In addition to sending alert emails on failure, the guard now provides two automatic recovery layers:
+
+### 1. Network pre-flight check
+
+Before running the script the guard pings `STRAVA_NET_CHECK_HOST` (default `1.1.1.1`). If the host is unreachable (e.g. the ISP modem is re-connecting) the guard waits, polling every `STRAVA_NET_CHECK_INTERVAL` seconds (default 15 s), for up to `STRAVA_NET_CHECK_WAIT` seconds (default 120 s = 2 min).
+
+- If the network comes up within that window the script runs normally; the recovered delay is logged to syslog.
+- If the network is still offline after `STRAVA_NET_CHECK_WAIT` seconds the guard logs `ERROR: … skipped — no network after 120s` to syslog and exits cleanly. **No alert email is sent** for a pure network-absence abort, to avoid alarm-fatigue when the ISP is simply slow to reconnect.
+
+The check uses a bare IP address so DNS is not required for the pre-flight itself.
+
+### 2. Automatic retry on failure
+
+If the script exits non-zero the guard re-runs it up to `STRAVA_CRON_RETRIES` times (default 2), waiting `STRAVA_CRON_RETRY_DELAY` seconds (default 300 s = 5 min) between attempts.
+
+- Each failed attempt is logged to syslog: `WARNING: … failed (exit N) — retry 1/2 in 300s`
+- The alert email is sent only after **all** attempts have failed.
+- The email subject includes the total attempt count: `[strava-cron] strava-leaderboard failed after 3 attempt(s) (exit 1)`.
+
+### Config knobs (in `/etc/strava-leaderboard.conf`)
+
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `STRAVA_NET_CHECK_HOST` | `1.1.1.1` | IP to ping for connectivity check |
+| `STRAVA_NET_CHECK_WAIT` | `120` | Max seconds to wait for network |
+| `STRAVA_NET_CHECK_INTERVAL` | `15` | Seconds between connectivity polls |
+| `STRAVA_CRON_RETRIES` | `2` | Retries after the first attempt (0 = no retry) |
+| `STRAVA_CRON_RETRY_DELAY` | `300` | Seconds between retries |
+
+All five knobs are optional and commented out in `config.example`; the defaults are used when they are absent.
+
+---
+
 ## Limitations and notes
 
 ### Dates are approximate (API mode only)
