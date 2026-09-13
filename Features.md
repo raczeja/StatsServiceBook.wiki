@@ -4,6 +4,8 @@
 
 ## My Activities dashboard
 
+![my-activities](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/my-activities.png)
+
 The `/athlete/activities` endpoint returns full activity objects with real Strava IDs and real `start_date_local` dates — no approximation. Activities are deduped by Strava ID.
 
 - **Sortable table** — distance, time, stopped time, elevation, avg/max speed, **VAM** (vertical ascent rate in m/h), avg HR, avg power, work in kJ. Power / HR / VAM columns show "—" when the activity doesn't carry that data.
@@ -14,6 +16,8 @@ The `/athlete/activities` endpoint returns full activity objects with real Strav
 ---
 
 ## Activity detail page
+
+![activity-detail](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/activity-detail.png)
 
 Once an activity has its cached detail file (`GET /activities/{id}`), its name in the dashboard links to `activity.html?id=<id>`.
 
@@ -42,6 +46,8 @@ For each activity, temperature (actual + feels-like), wind speed + direction, WM
 
 ## Club leaderboard
 
+![club-dashboard](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/club-dashboard.png)
+
 Strava's `/clubs/{id}/activities` feed returns **no dates and no activity IDs** — it's just recent activity. The script works around this by accumulating a persistent NDJSON store and stamping each newly seen activity with today's date as "first seen". In scrape mode, real activity dates are available directly.
 
 - **Month / year filter** — defaults to the current month; filter back through full accumulated history.
@@ -52,6 +58,8 @@ Strava's `/clubs/{id}/activities` feed returns **no dates and no activity IDs** 
 ---
 
 ## Personal stats
+
+![stats](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/stats.png)
 
 A separate page at `/strava/me/stats.html` (linked from the My Activities header).
 
@@ -68,7 +76,7 @@ All computed client-side from `activities.json`.
 ---
 
 ## Bike service tracker
-![bike-service](https://github.com/raczeja/StatsServiceBook/blob/main/test/screenshots/bike-service.png)
+![bike-service](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-service.png)
 A read/write page at `/strava/me/bike.html`. All other pages are static; this one saves data through a CGI.
 
 ### Mileage
@@ -76,7 +84,7 @@ A read/write page at `/strava/me/bike.html`. All other pages are static; this on
 Every mileage figure is computed live in the browser from `activities.json`: cumulative distance of outdoor `Ride` activities up to a chosen date. A calendar picker (default: today) lets you pick any date and mileage auto-recomputes instantly. Map a bike to a Strava **gear** and only that bike's rides count; leave it unmapped and all rides are attributed.
 
 ### Parts and service history
-![bike-modal-service-part](https://github.com/raczeja/StatsServiceBook/blob/main/test/screenshots/bike-modal-service-part.png)
+![bike-modal-service-part](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-service-part.png) ![bike-modal-replace-part](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-replace-part.png)
 Each part records the date it was fitted and the bike's mileage at that moment. You can:
 
 - **Service** a part — logs date, current mileage, a free-text note, and an optional service cost.
@@ -85,7 +93,7 @@ Each part records the date it was fitted and the bike's mileage at that moment. 
 
 
 ### Multiple service types per part
-![bike-modal-add-part](https://github.com/raczeja/StatsServiceBook/blob/main/test/screenshots/bike-modal-add-part.png)
+![bike-modal-add-part](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-add-part.png) ![bike-modal-edit-part](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-edit-part.png)
 Each part can have one or more named service types — e.g. a chain can have "Clean & Lube" (every 500 km) and "Replace" (every 2 000 km). Each type has its own independent thresholds:
 
 - **km threshold** — distance since last service of that type
@@ -101,6 +109,8 @@ Each part has an optional **purchase cost** field, and each service record has a
 The currency code is set by `STRAVA_MY_CURRENCY` in `/etc/strava-my-activities.conf` (default `PLN`). It is appended to every displayed amount — e.g. `25.00 PLN` or `12.50 EUR`. Costs are stored as plain numbers in `bike-service.json`; changing the currency config only changes the label shown in the browser.
 
 ### Multiple bikes
+
+![bike-modal-add-bike](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-add-bike.png) ![bike-modal-edit-bike](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-edit-bike.png)
 
 Track as many bikes as you like; each is a separate tab. The initial bike name is set by `STRAVA_MY_DEFAULT_BIKE_NAME` in the config and is used only as a seed when no bikes are stored yet.
 
