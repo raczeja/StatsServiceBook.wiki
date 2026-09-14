@@ -150,6 +150,28 @@ The page reads and writes `bike-service.json` through a tiny POSIX-sh CGI instal
 
 ---
 
+## Dark mode
+
+Every page except the heatmap (which is already dark by design) has a **🌙 / ☀️ toggle button** fixed to the top-right corner of the screen.
+
+| Light | Dark |
+| :---: | :--: |
+| ![My Activities light](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/my-activities.png) | ![My Activities dark](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/my-activities-dark.png) |
+| ![Stats light](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/stats.png) | ![Stats dark](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/stats-dark.png) |
+| ![Activity detail light](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/activity-detail.png) | ![Activity detail dark](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/activity-detail-dark.png) |
+| ![Bike service light](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-service.png) | ![Bike service dark](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-service-dark.png) |
+| ![Club leaderboard light](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/club-dashboard.png) | ![Club leaderboard dark](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/club-dashboard-dark.png) |
+
+**How it works:**
+
+- The default theme follows the OS `prefers-color-scheme` setting — no configuration needed.
+- Clicking the toggle manually overrides the OS preference and stores the choice in `localStorage`, so it persists across page loads and browser restarts.
+- The chosen theme is applied immediately via an anti-FOUC inline script in `<head>` — there is no flash of the wrong theme on page load.
+- All colours are CSS custom properties; SVG chart fills and strokes use `var(--accent)`, `var(--chart-grid)`, etc., so charts adapt without re-rendering.
+- Weather source badges (`.wx-arch`, `.wx-fcst`, `.wx-dev`) have distinct dark-mode palettes that maintain sufficient contrast.
+
+---
+
 ## Data management
 
 ### Historical sync
