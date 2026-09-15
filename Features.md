@@ -25,6 +25,8 @@ Once an activity has its cached detail file (`GET /activities/{id}`), its name i
 
 Cycling-specific metrics (VAM, power, work) appear only when present. The temperature badge distinguishes device-sensor readings from Open-Meteo historical/forecast values.
 
+Walk and Hike activities show an extra **Steps** card — estimated total steps computed as `avg_cadence × 2 × moving_time`, with a tooltip explaining the formula.
+
 **Charts** (each shown only when the activity carries that data):
 - Interactive **route map** — Leaflet + OpenStreetMap tiles; needs internet in the viewing browser
 - **Per-km splits** bar chart
@@ -64,10 +66,11 @@ Strava's `/clubs/{id}/activities` feed returns **no dates and no activity IDs** 
 A separate page at `/strava/me/stats.html` (linked from the My Activities header).
 
 - **KPI cards** — total distance, time, elevation, activity count, avg speed for the selected sport + year filter.
+- **Annual Goals & Progress** — visible when a specific year and the Ride sport are selected. Set a yearly ride distance target per year; the section shows a progress bar (% done), projected year-end km based on pace so far, and a 12-month mini-bar breakdown. Past months are colour-coded green (target hit) or blue (partial); the current month is orange; future months are grey. Monthly targets are distributed proportionally based on the previous year's per-month distances. Goals are saved through a CGI (`/cgi-bin/ride-goals`) to `ride-goals.json`.
+- **Personal records** — shown above the year overview; all-time across all sports. Records: longest ride (km), longest time, most climbing, fastest avg speed (≥ 20 km rides), best VAM (≥ 100 m elevation), most power (W), most energy (kJ), most steps (Walk/Hike — from cadence), best week (km), best month (km and by activity count), longest consecutive-day streak. Each record links to the activity detail page.
 - **Year overview table** — one row per year.
 - **Monthly breakdown** — bar chart + table.
 - **Year-over-year km/month heatmap** — all years × all months in a single grid.
-- **Personal records** — longest, most climbing, fastest avg speed, best VAM, most work — all-time for the selected sport.
 - **Sport breakdown** — distance and time per sport type.
 - **Day-of-week chart** — average distance per day of week.
 
@@ -88,7 +91,7 @@ A full-viewport page at `/strava/me/heatmap.html` (linked from the My Activities
 - **Dark basemap** — Esri World Dark Gray Base (free, no API key required); falls back to OSM on tile error.
 - **Activity + point count** shown in the top bar; map auto-fits to the visible tracks.
 
-`heatmap.json` is generated alongside the other pages on each cron run. Every 10th GPS track point is sampled (~11 m precision) to keep the file small. Generation runs last so the dashboard, stats, and other pages are available immediately.
+`heatmap.json` is generated alongside the other pages on each cron run. Every 10th GPS track point is sampled (~11 m precision) to keep the file small. Generation runs last so the dashboard, stats, and other pages are available immediately. As an optimisation, if no GPX file in the web directory is newer than the existing `heatmap.json` and the heatmap script itself has not changed, regeneration is skipped — `heatmap.html` is always rewritten.
 
 ---
 

@@ -19,6 +19,8 @@
 | **Bike service tracker** | `http://<router-ip>/strava/me/bike.html` |
 | **Bike service CGI (read/write)** | `http://<router-ip>/cgi-bin/bike-service` |
 | **Bike service data store** | `$STRAVA_MY_BIKE_DATA` (default `$STRAVA_MY_STATE_DIR/bike-service.json`) |
+| **Annual goals CGI (read/write)** | `http://<router-ip>/cgi-bin/ride-goals` |
+| **Annual goals data store** | `$STRAVA_MY_GOALS_DATA` / `$HEALTHSYNC_GOALS_DATA` (default `$STATE_DIR/ride-goals.json`) |
 | **My activities JSON** | `http://<router-ip>/strava/me/activities.json` |
 | **Per-activity detail JSON** | `$STRAVA_MY_DETAIL_DIR/<id>.json` (default `…/strava/me/details/`) |
 | **My activity store** | `$STRAVA_MY_STATE_DIR/activities.ndjson` |
