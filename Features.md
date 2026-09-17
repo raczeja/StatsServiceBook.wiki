@@ -57,6 +57,17 @@ Strava's `/clubs/{id}/activities` feed returns **no dates and no activity IDs** 
 - **Ranking** — grouped by athlete, summed distance / time / elevation, ranked by total distance, avg speed in km/h.
 - **Scrape mode** — uses the same internal feed endpoint Strava's web app uses; gives real activity dates and IDs. Required after the Club Activities API was deprecated in September 2026.
 
+Each club block contains up to six sections (all reorderable — see [Section reordering](#section-reordering)):
+
+| Section | When shown | Content |
+| :------ | :--------- | :------ |
+| **Leaderboard table** | always | Ranked athlete list for the selected period |
+| **Top 5 year** | year has data | Top 5 athletes by distance for the full selected year, with a proportional bar |
+| **Period tiles** | selected period has data | km / activities / elevation / athletes / avg km/h for the month+year filter |
+| **Highlights** | period has data | Single-activity bests: fastest (km/h), longest (km), most elevation (m) |
+| **This year** | current-year data exists | Running totals for the current calendar year |
+| **All-time** | any data exists | Club all-time totals (km, activities, elevation, athletes) |
+
 ---
 
 ## Personal stats
@@ -128,11 +139,26 @@ Each part has an optional **purchase cost** field, and each service record has a
 
 The currency code is set by `STRAVA_MY_CURRENCY` in `/etc/strava-my-activities.conf` (default `PLN`). It is appended to every displayed amount — e.g. `25.00 PLN` or `12.50 EUR`. Costs are stored as plain numbers in `bike-service.json`; changing the currency config only changes the label shown in the browser.
 
-### Multiple bikes
+### Multiple bikes and bike comparison
 
 ![bike-modal-add-bike](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-add-bike.png) ![bike-modal-edit-bike](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-modal-edit-bike.png)
 
 Track as many bikes as you like; each is a separate tab. The initial bike name is set by `STRAVA_MY_DEFAULT_BIKE_NAME` in the config and is used only as a seed when no bikes are stored yet.
+
+When two or more bikes have any recorded data, a **Bike Statistics** section appears at the bottom of the panel, comparing all bikes side by side in a single table:
+
+| Metric | Description |
+| :----- | :---------- |
+| Distance | Total km ridden on this bike |
+| Ride Time | Total riding hours |
+| Elevation | Total metres climbed |
+| Avg Ride | Mean distance per ride |
+| Services | Total number of service events recorded |
+| Current Parts | Number of active (non-archived) parts |
+
+The currently selected bike is highlighted in the table (bold accent color, outline header). The comparison table is the "Bike statistics" section and can be reordered like any other section on the page.
+
+![bike-stats-multi](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-stats-multi.png)
 
 ### Email alerts
 

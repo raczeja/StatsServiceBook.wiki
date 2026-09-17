@@ -89,6 +89,42 @@ STRAVA_WEEKLY_TEST_MONTH=2026-08 /usr/bin/strava-email-weekly
 
 ---
 
+## Yearly year-in-review email
+
+`/usr/bin/strava-email-yearly` fires once a year on **1 January at 09:00** and sends a year-in-review for the just-ended year. It covers every configured club and includes:
+
+- **Club totals** — km, activities, elevation, unique athletes, avg km/h for the full year
+- **Top 5 athletes** — ranked by total distance for the year
+- **Single-activity highlights** — fastest (km/h), longest (km), and most elevation (m) across all clubs
+
+### Configuration
+
+Add `STRAVA_EMAIL_YEARLY_TO` to `/etc/strava-leaderboard.conf`. Falls back to `STRAVA_EMAIL_TO` if not set.
+
+```sh
+# /etc/strava-leaderboard.conf
+STRAVA_EMAIL_YEARLY_TO="alice@example.com,bob@example.com"
+```
+
+`STRAVA_EMAIL_SMTP`, `STRAVA_EMAIL_USER`, and `STRAVA_EMAIL_FROM` must also be set (same as the monthly email).
+
+### Test
+
+```sh
+STRAVA_EMAIL_TEST_YEAR=2025 /usr/bin/strava-email-yearly
+```
+
+### Deploy
+
+```powershell
+scp strava-email-monthly.sh root@192.168.1.1:/usr/bin/strava-email-yearly `
+  && ssh root@192.168.1.1 "chmod 0755 /usr/bin/strava-email-yearly"
+```
+
+`install.sh` installs this automatically and adds the cron entry (`0 9 1 1 *`).
+
+---
+
 ## Cron error alerts
 
 All three nightly scripts are wrapped by `/usr/bin/strava-cron-guard`. When any of them exits non-zero, the guard sends an alert to every address in `STRAVA_EMAIL_ALERTS_TO`, with the script name, exit code, and the last 50 lines of output in the email body. Uses the same SMTP settings as above.
@@ -118,6 +154,8 @@ The guard is already wired into the cron lines installed by `install.sh`:
 50 23 * * *  /usr/bin/strava-cron-guard strava-leaderboard   >> /var/log/strava-leaderboard.log 2>&1
 55 23 * * *  /usr/bin/strava-cron-guard strava-my-activities >> /var/log/strava-my-activities.log 2>&1
 0  8  1 * *  /usr/bin/strava-email-monthly                   >> /var/log/strava-email-monthly.log 2>&1
+0  8  * * 1  /usr/bin/strava-email-weekly                    >> /var/log/strava-email-weekly.log 2>&1
+0  9  1 1 *  /usr/bin/strava-email-yearly                    >> /var/log/strava-email-yearly.log 2>&1
 ```
 
 ### Deploy / update the email scripts
@@ -126,5 +164,6 @@ The guard is already wired into the cron lines installed by `install.sh`:
 scp strava-cron-guard.sh root@192.168.1.1:/usr/bin/strava-cron-guard `
   && scp strava-email-monthly.sh root@192.168.1.1:/usr/bin/strava-email-monthly `
   && scp strava-email-monthly.sh root@192.168.1.1:/usr/bin/strava-email-weekly `
-  && ssh root@192.168.1.1 "chmod 0755 /usr/bin/strava-cron-guard /usr/bin/strava-email-monthly /usr/bin/strava-email-weekly"
+  && scp strava-email-monthly.sh root@192.168.1.1:/usr/bin/strava-email-yearly `
+  && ssh root@192.168.1.1 "chmod 0755 /usr/bin/strava-cron-guard /usr/bin/strava-email-monthly /usr/bin/strava-email-weekly /usr/bin/strava-email-yearly"
 ```
