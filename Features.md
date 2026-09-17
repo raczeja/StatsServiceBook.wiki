@@ -153,6 +153,39 @@ The page reads and writes `bike-service.json` through a tiny POSIX-sh CGI instal
 
 ---
 
+## Section reordering
+
+Every section on the **Personal stats**, **Activity detail**, **Bike service**, and **Club leaderboard** pages can be dragged to a new position.
+
+### How to reorder
+
+1. Hover over any section heading — a **⠿ drag handle** appears on the left.
+2. Click and drag the handle to move the section above or below its neighbours.
+3. Release to drop it in place.
+
+The reordered layout is saved in `localStorage` and restored on the next page load.
+
+### Resetting the order
+
+A **↺ Reset section order** button appears above the section list. Clicking it clears the saved order and restores the page to its default layout.
+
+### Sections per page
+
+| Page | Default order | `localStorage` key |
+| :--- | :------------ | :----------------- |
+| Personal stats | KPI tiles → Annual Goals → Records → Year overview → Monthly chart → Monthly table → Sport breakdown → Day-of-week → Year-over-year heatmap | `ssb-stats-sec` |
+| Activity detail | Stat cards → Map → Elevation → Heart rate → Cadence → Power → HR zones → Splits | `ssb-detail-sec` |
+| Bike service | Parts in use → Archived parts → Bike statistics | `ssb-bike-sec` |
+| Club leaderboard | Leaderboard table → Top 5 year → Period tiles → Achievements → This year → All-time tiles | `ssb-lb-sec` |
+
+> **Bike service** and **Club leaderboard** sections are conditional — a section only appears (and is reorderable) if data for it exists. Saved order entries for absent sections are silently ignored.
+
+| Stats reordered | Activity detail reordered |
+| :-------------: | :-----------------------: |
+| ![Stats section reorder](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/stats-section-reorder.png) | ![Detail section reorder](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/detail-section-reorder.png) |
+
+---
+
 ## Dark mode
 
 Every page except the heatmap (which is already dark by design) has a **🌙 / ☀️ toggle button** fixed to the top-right corner of the screen.
