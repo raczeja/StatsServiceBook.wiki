@@ -183,6 +183,8 @@ The page reads and writes `bike-service.json` through a tiny POSIX-sh CGI instal
 
 Every section on the **Personal stats**, **Activity detail**, **Bike service**, and **Club leaderboard** pages can be dragged to a new position.
 
+> **Desktop only.** The drag handle and reset button are hidden on touch/mobile devices. The HTML5 Drag and Drop API does not fire on touch screens, so reordering is unavailable there; the saved order from a desktop visit is still applied on mobile.
+
 ### How to reorder
 
 1. Hover over any section heading — a **⠿ drag handle** appears on the left.
