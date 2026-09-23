@@ -98,7 +98,7 @@ A full-viewport page at `/strava/me/heatmap.html` (linked from the My Activities
 - **Leaflet.heat overlay** — all GPS-tracked activities rendered as a heat layer. Routes you ride frequently appear brighter (blue → orange → yellow gradient).
 - **Period filter** — Last 3 months (default), Last 30 days, Last 7 days, All time, or individual years built dynamically from your data.
 - **Sport-type filter** — defaults to Ride; built dynamically from unique sport types in your data; "All sports" shows everything.
-- **City labels** — Esri World Dark Gray Reference tile layer on a custom pane (z-index 450, above the heat canvas) so city and road names stay readable. Removed automatically if the base layer falls back to OpenStreetMap (which includes built-in labels).
+- **City label overlay** — `cities.json` is generated from [Overpass API](https://overpass-api.de/) on each run: all cities/towns with population > 15 000 within the bounding box of your GPS data are rendered as dot + name labels on a separate Leaflet pane (z-index 450) above the heat layer. Falls back to the previous `cities.json` if Overpass is unreachable.
 - **Dark basemap** — Esri World Dark Gray Base (free, no API key required); falls back to OSM on tile error.
 - **Activity + point count** shown in the top bar; map auto-fits to the visible tracks.
 
@@ -251,11 +251,23 @@ Each run reconciles the activity store against the feed:
 
 Beyond the summary feed, each run fetches the full activity object for activities that don't yet have a detail file. Because Strava's read API is rate-limited (100 req / 15 min, 1 000 / day), it fetches at most `STRAVA_MY_DETAIL_MAX_PER_RUN` new files per run (newest first). History backfills gradually; activities Strava reports gone (HTTP 404/410) are recorded in a skip list and not retried.
 
-### Scrape mode — GPX export and cookie health banner
+### Scrape mode — GPX export, cookie health, and health alerts
 
 In scrape mode the script fetches each activity's HTML page and extracts stats from Strava's embedded bootstrap data. It also downloads the GPX export per activity so the Leaflet route map works.
 
 The My Activities dashboard shows a **colour-coded banner** indicating when the `_strava4_session` cookie was last verified and when it will expire (~30 days). Green = fresh, amber = expiring soon, red = expired.
+
+**Walk / Run / Hike detail pages** — per-km splits are computed client-side from the downloaded GPX track (haversine distance + timestamps + elevation + HR + cadence), so these activity types show a pace/speed bar chart instead of "no splits". The steps card shows the **actual device step count** from the scraped page when available; otherwise it falls back to a cadence estimate.
+
+**Health alert emails** — three silent failure conditions in scrape mode now trigger a consolidated alert email (once per day, rate-limited via `$STATE_DIR/scrape-alert.txt`):
+
+| Trigger | Condition |
+|---------|-----------|
+| Strava layout change | Detail page parse produced no usable data |
+| Cookie expired mid-run | Session cookie rejected during detail backfill |
+| Normalization failure | `jq` could not parse an activity list page |
+
+The email is sent to `STRAVA_MY_BIKE_EMAIL` (same address used for bike-service alerts). No new config key needed — set that address and both alert types activate.
 
 ### HealthSync + Magene dual-source detection
 

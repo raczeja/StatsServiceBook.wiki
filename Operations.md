@@ -16,6 +16,7 @@
 | **Personal stats summary** | `http://<router-ip>/strava/me/stats.html` |
 | **Activity heatmap** | `http://<router-ip>/strava/me/heatmap.html` |
 | **Heatmap GPS data** | `http://<router-ip>/strava/me/heatmap.json` (sampled track points) |
+| **Heatmap city labels** | `http://<router-ip>/strava/me/cities.json` (generated from Overpass API each run) |
 | **Bike service tracker** | `http://<router-ip>/strava/me/bike.html` |
 | **Bike service CGI (read/write)** | `http://<router-ip>/cgi-bin/bike-service` |
 | **Bike service data store** | `$STRAVA_MY_BIKE_DATA` (default `$STRAVA_MY_STATE_DIR/bike-service.json`) |

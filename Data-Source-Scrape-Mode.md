@@ -50,8 +50,9 @@ strava-my-activities
 
 - Uses Strava's internal `/athlete/training_activities` endpoint (the same one Strava's own dashboard uses)
 - Normalizes locale-formatted distances, string times, and locale dates automatically
-- Backfills per-activity detail by fetching each activity's HTML page and extracting stats (distance, time, elevation, cadence, power, gear)
+- Backfills per-activity detail by fetching each activity's HTML page and extracting stats (distance, time, elevation, cadence, power, gear, steps, calories)
 - Downloads the GPX export (`/activities/{id}/export_gpx`) and saves it alongside the detail file — the interactive route map on `activity.html` renders the full GPS track via Leaflet
+- **Walk / Run / Hike detail** — per-km splits are computed client-side from the GPX track (haversine + timestamps + elevation + HR + cadence); actual device step count is shown when the page carries it, with a cadence-based estimate as fallback
 
 ### Non-destructive switch
 
@@ -60,6 +61,18 @@ Existing activities are matched by Strava ID and updated in place — no duplica
 ### Cookie health banner
 
 The My Activities dashboard shows a green / amber / red banner indicating when the `_strava4_session` cookie was last verified and when it will expire (~30 days). The banner is hidden in API mode.
+
+### Health alert emails
+
+Three silent failure conditions send a consolidated alert email once per day (rate-limited by `$STATE_DIR/scrape-alert.txt`):
+
+| Trigger | What happened |
+|---------|---------------|
+| Strava layout change | Detail page parse produced no usable data — Strava may have changed their HTML |
+| Cookie expired mid-run | Session cookie was rejected during detail backfill |
+| Normalization failure | `jq` could not parse an activity list page |
+
+Alerts go to `STRAVA_MY_BIKE_EMAIL` (the same address used for bike-service threshold alerts). No additional config key is needed — if that address is set, both bike and scrape alerts are active.
 
 ### Testing locally
 

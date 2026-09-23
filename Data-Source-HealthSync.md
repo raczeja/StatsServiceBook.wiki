@@ -124,6 +124,14 @@ HEALTHSYNC_IMPORT_ENABLED=0 healthsync-activities
 
 Set in the config or pass as an environment variable. Useful after editing a dashboard helper script to preview changes without re-fetching.
 
+### Automatic re-render skip
+
+When a run adds no new activities **and** none of the helper scripts (`strava-my-html-*.sh`, `strava-lib.sh`) have been modified since `index.html` was last written, the script skips re-emitting all HTML output and logs `no new activities and scripts up-to-date — skipping re-emit`. This keeps nightly cron runs cheap when nothing has changed.
+
+## Concurrent-run protection
+
+`healthsync-activities` uses a lock directory (`/tmp/healthsync-activities.lock`) to prevent overlapping runs — for example if a manual run is still in progress when cron fires. A second instance detects the lock and exits immediately, logging `another instance is already running (PID … )`. Stale locks left by a previously crashed run are detected by checking whether the recorded PID is still alive; if not, the lock is removed and the run proceeds normally.
+
 ## Switching from Strava to HealthSync
 
 See [Switching-Data-Sources](Switching-Data-Sources) for migration steps that preserve your full Strava history.
