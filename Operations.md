@@ -36,6 +36,32 @@ Note: on this project's router the state directories are under `/mnt/sda5/` (USB
 
 ---
 
+## Scripts installed to `/usr/bin/`
+
+| Script | Type | Purpose |
+| ------ | ---- | ------- |
+| `strava-leaderboard` | executable (0755) | Club leaderboard main script |
+| `strava-my-activities` | executable (0755) | My Activities main script |
+| `healthsync-activities` | executable (0755) | HealthSync / Google Drive main script |
+| `strava-cron-guard` | executable (0755) | Cron wrapper with retry + alert |
+| `strava-email-monthly` | executable (0755) | Monthly summary email |
+| `strava-email-weekly` | executable (0755) | Weekly summary email |
+| `strava-lib.sh` | sourced (0644) | Shared library: token refresh, weather, curl retry |
+| `strava-my-html-dashboard.sh` | sourced (0644) | Renders `index.html` |
+| `strava-my-html-detail.sh` | sourced (0644) | Renders `activity.html` |
+| `strava-my-html-bike.sh` | sourced (0644) | Renders `bike.html` + installs bike CGIs |
+| `strava-my-html-stats.sh` | sourced (0644) | Renders `stats.html` |
+| `strava-my-html-heatmap.sh` | sourced (0644) | Renders `heatmap.html` + generates `heatmap.json` |
+| `strava-my-feed-api.sh` | sourced (0644) | Strava API feed pagination |
+| `strava-my-feed-scrape.sh` | sourced (0644) | Strava scrape feed pagination + normalization |
+| `strava-my-detail-backfill.sh` | sourced (0644) | Per-activity detail JSON backfill |
+| `strava-my-bike-alert.sh` | sourced (0644) | Bike-service threshold email alerts |
+| `strava-render-pages.sh` | sourced (0644) | Shared wrapper: sources dashboard+detail+bike+stats (used by both `strava-my-activities` and `healthsync-activities`) |
+| `strava-leaderboard-html.sh` | sourced (0644) | Club leaderboard `index.html` heredoc |
+| `healthsync-fit-import.sh` | sourced (0644) | Magene FIT processing + dual-source merge |
+
+---
+
 ## Cron self-healing
 
 Every nightly cron job is wrapped by `/usr/bin/strava-cron-guard`. In addition to sending alert emails on failure, the guard now provides two automatic recovery layers:
