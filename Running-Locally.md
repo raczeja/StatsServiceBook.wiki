@@ -36,7 +36,7 @@ docker run --rm -p 8080:8080 stravame-test
 powershell -ExecutionPolicy Bypass -File .\test\run-tests.ps1
 ```
 
-Builds the image, runs Puppeteer assertions across all five pages and the bike-service CGI, exits 0 on pass. Requires Node.js ≥ 18 and PowerShell Core (`pwsh`) on Linux/macOS. On Linux, Puppeteer downloads and uses its bundled Chromium automatically.
+Builds the image, runs Playwright assertions across all five pages and the bike-service CGI, exits 0 on pass. Requires Node.js ≥ 18 and PowerShell Core (`pwsh`) on Linux/macOS.
 
 Set `STRAVA_TEST_PORT` before running to force a specific host port for the container.
 
@@ -46,7 +46,7 @@ Set `STRAVA_TEST_PORT` before running to force a specific host port for the cont
 powershell -ExecutionPolicy Bypass -File .\test\make-screenshots.ps1
 ```
 
-Builds the image, captures all five pages with Puppeteer, saves PNGs to `test/screenshots/`. `STRAVA_TEST_PORT` is also supported here.
+Builds the image, captures all five pages, saves PNGs to `test/screenshots/`.
 
 ---
 
