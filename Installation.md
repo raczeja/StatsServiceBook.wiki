@@ -176,3 +176,25 @@ CRON_TIME="0 6 * * *" CRON_TIME_ME="5 6 * * *" sh install.sh
 ```
 
 Use `TZ_POSIX="" sh install.sh` to leave the router's timezone untouched.
+
+## Optional config — climb detection
+
+The longest-climb algorithm on the activity detail page uses sport-specific thresholds that can be overridden in `/etc/strava-my-activities.conf`. All values are commented out in `config-my.example`; the defaults below are used when absent.
+
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `STRAVA_MY_CLIMB_MIN_GAIN_RIDE` | `25` | Minimum elevation gain (m) to qualify a Ride climb |
+| `STRAVA_MY_CLIMB_MIN_GAIN_RUN` | `5` | Minimum elevation gain (m) for a Run |
+| `STRAVA_MY_CLIMB_MIN_GAIN_HIKE` | `10` | Minimum elevation gain (m) for a Hike |
+| `STRAVA_MY_CLIMB_MIN_GAIN_WALK` | `3` | Minimum elevation gain (m) for a Walk |
+| `STRAVA_MY_CLIMB_MIN_GAIN_OTHER` | `10` | Minimum elevation gain (m) for all other sport types |
+| `STRAVA_MY_CLIMB_MIN_DISTANCE` | `100` | Minimum horizontal distance (m) for any climb |
+| `STRAVA_MY_CLIMB_MIN_GRADE_RIDE` | `3` | Minimum average grade (%) for a Ride climb |
+| `STRAVA_MY_CLIMB_MIN_GRADE_RUN` | `2` | Minimum average grade (%) for a Run climb |
+| `STRAVA_MY_CLIMB_MIN_GRADE_HIKE` | `2` | Minimum average grade (%) for a Hike climb |
+| `STRAVA_MY_CLIMB_MIN_GRADE_WALK` | `1` | Minimum average grade (%) for a Walk climb |
+| `STRAVA_MY_CLIMB_MIN_GRADE_OTHER` | `2` | Minimum average grade (%) for other sport types |
+| `STRAVA_MY_CLIMB_DESCENT_RESET` | `30` | Drop (m) from the highest point that resets the climb window |
+| `STRAVA_CLIMB_BATCH` | `50` | Max GPX files to process per run; remaining are processed on the next cron run (prevents router overload on first run after cache clear) |
+
+These settings only affect the activity detail page (`activity.html`). The dashboard and stats pages use the same algorithm with fixed defaults that match the values above.

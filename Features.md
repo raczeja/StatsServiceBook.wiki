@@ -10,7 +10,7 @@ The `/athlete/activities` endpoint returns full activity objects with real Strav
 
 - **Sortable table** — distance, time, stopped time, elevation, avg/max speed, **VAM** (vertical ascent rate in m/h), avg HR, avg power, work in kJ. Power / HR / VAM columns show "—" when the activity doesn't carry that data.
 - **Year / month / sport-type filters** — all client-side; the page fetches a single `activities.json` and filters in the browser.
-- **Period "bests" strip** — longest ride, most climbing, fastest avg speed, best VAM, most work — recomputed for the current filter selection.
+- **Period "bests" strip** — longest ride, most climbing, fastest avg speed, best VAM, most work — recomputed for the current filter selection. The "Longest climb" tile shows the best single continuous climb computed from GPX files; it displays "—" when no GPX data is available for the filtered set.
 - **Monthly bar charts** — distance, time, and elevation per month for the selected year.
 
 ---
@@ -33,6 +33,20 @@ Walk and Hike activities show an extra **Steps** card — estimated total steps 
 - **Elevation** profile chart
 - **Heart rate** chart
 - **Cadence** chart
+
+**Longest-climb detection** — when a GPX file is available the route map highlights the single longest continuous climb (blue segment, green start marker, red end marker) and a stat card shows the gain and distance. The algorithm is sport-aware: a climb must exceed a minimum elevation gain, minimum horizontal distance (100 m), and a minimum average grade before it qualifies. A drop of more than 30 m from the highest point reached resets the climb window.
+
+Default thresholds (all configurable in `/etc/strava-my-activities.conf`):
+
+| Sport | Min gain | Min grade |
+| ----- | -------- | --------- |
+| Ride  | 25 m     | 3 %       |
+| Run   | 5 m      | 2 %       |
+| Hike  | 10 m     | 2 %       |
+| Walk  | 3 m      | 1 %       |
+| Other | 10 m     | 2 %       |
+
+Config keys: `STRAVA_MY_CLIMB_MIN_GAIN_RIDE`, `_RUN`, `_HIKE`, `_WALK`, `_OTHER` (metres); `STRAVA_MY_CLIMB_MIN_DISTANCE` (metres, default 100); `STRAVA_MY_CLIMB_MIN_GRADE_RIDE`, `_RUN`, `_HIKE`, `_WALK`, `_OTHER` (percent); `STRAVA_MY_CLIMB_DESCENT_RESET` (metres, default 30).
 
 **Links:** "Raw JSON" and "Open on Strava" are always shown.
 
@@ -78,14 +92,27 @@ A separate page at `/strava/me/stats.html` (linked from the My Activities header
 
 - **KPI cards** — total distance, time, elevation, activity count, avg speed for the selected sport + year filter.
 - **Annual Goals & Progress** — visible when a specific year and the Ride sport are selected. Set a yearly ride distance target per year; the section shows a progress bar (% done), projected year-end km based on pace so far, and a 12-month mini-bar breakdown. Past months are colour-coded green (target hit) or blue (partial); the current month is orange; future months are grey. Monthly targets are distributed proportionally based on the previous year's per-month distances. Goals are saved through a CGI (`/cgi-bin/ride-goals`) to `ride-goals.json`.
-- **Personal records** — shown above the year overview; all-time across all sports. Records: longest ride (km), longest time, most climbing, fastest avg speed (≥ 20 km rides), max speed (top `max_speed` value across all activities), best VAM (≥ 100 m elevation), most power (W), most energy (kJ), most steps (Walk/Hike — from cadence), best week (km), best month (km and by activity count), longest consecutive-day streak. Each record links to the activity detail page.
+- **Personal records** — shown above the year overview; all-time across the selected sport + year. Records: longest ride (km), longest time, most climbing, fastest avg speed (≥ 20 km rides), max speed (top `max_speed` value across all activities), best VAM (≥ 100 m elevation), most power (W), most energy (kJ), most steps (Walk/Hike — from cadence), best week (km), best month (km and by activity count), longest consecutive-day streak. Each record links to the activity detail page.
+- **Top 10 leaderboard** — ranked table (1–10) of your best activities for a chosen metric. A dropdown in the section heading switches between: Distance, Moving time, Elevation, Avg speed (≥ 20 km rides), Max speed, Power (W), Work (kJ), VAM, Longest climb, and Steps (Walk/Hike). Default metric is **Longest climb**. Respects the active sport and year filters. Each row shows date, activity name, metric value, distance, time, and a "View →" link to the activity detail page.
 - **Year overview table** — one row per year.
-- **Monthly breakdown** — bar chart + table.
+- **Monthly breakdown** — bar chart + table. When a specific past year is selected, **‹ / › navigation buttons** appear to step through months without reopening the year dropdown.
 - **Year-over-year km/month heatmap** — all years × all months in a single grid.
 - **Sport breakdown** — distance and time per sport type.
 - **Day-of-week chart** — average distance per day of week.
 
 All computed client-side from `activities.json`.
+
+---
+
+## Data completeness
+
+A diagnostic page at `/strava/me/data-quality.html` (linked from the My Activities navigation bar).
+
+- **Activity audit** — lists activities that are missing GPS data, heart-rate data, or a cached detail JSON. The issue list can be filtered by type (GPS / heart rate / details); heart-rate-only issues are hidden by default and can be shown with the toggle.
+- **Sync health** — shows the timestamp and outcome of the last Strava, HealthSync, and club leaderboard run. Imports that failed, are disabled, have not run in more than 48 hours, or have not reported at all are flagged in amber/red. HealthSync keepalive checks (runs without importing any new activities) do not count as successful activity imports.
+- **Re-auth banner** — a Drive re-authorization banner appears when `drive-status.json` reports a token failure; clicking it opens the OAuth device-flow CGI at `/cgi-bin/drive-auth`.
+- Status is read from `strava-sync-status.json`, `healthsync-sync-status.json`, and `/strava/leaderboard-sync-status.json` in the web root.
+- The page matches the style of all other pages (dark mode, theme toggle, icon header, leaderboard link via HEAD probe).
 
 ---
 
@@ -201,7 +228,7 @@ A **↺ Reset section order** button appears above the section list. Clicking it
 
 | Page | Default order | `localStorage` key |
 | :--- | :------------ | :----------------- |
-| Personal stats | KPI tiles → Annual Goals → Records → Year overview → Monthly chart → Monthly table → Sport breakdown → Day-of-week → Year-over-year heatmap | `ssb-stats-sec` |
+| Personal stats | KPI tiles → Annual Goals → Weekly Goals → Records → **Top 10** → Year overview → Monthly chart → Monthly table → Year-over-year heatmap → Sport breakdown → Day-of-week | `ssb-stats-sec` |
 | Activity detail | Stat cards → Map → Elevation → Heart rate → Cadence → Power → HR zones → Splits | `ssb-detail-sec` |
 | Bike service | Parts in use → Archived parts → Bike statistics | `ssb-bike-sec` |
 | Club leaderboard | Leaderboard table → Top 5 year → Period tiles → Achievements → This year → All-time tiles | `ssb-lb-sec` |
