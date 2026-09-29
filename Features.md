@@ -110,8 +110,11 @@ A diagnostic page at `/strava/me/data-quality.html` (linked from the My Activiti
 
 - **Activity audit** — lists activities that are missing GPS data, heart-rate data, or a cached detail JSON. The issue list can be filtered by type (GPS / heart rate / details); heart-rate-only issues are hidden by default and can be shown with the toggle.
 - **Sync health** — shows the timestamp and outcome of the last Strava, HealthSync, and club leaderboard run. Imports that failed, are disabled, have not run in more than 48 hours, or have not reported at all are flagged in amber/red. HealthSync keepalive checks (runs without importing any new activities) do not count as successful activity imports.
+- **Sync now** — each source card has a "↻ Sync now" button that POSTs to `/cgi-bin/trigger-sync` (dispatched with `setsid` so the CGI returns immediately). A "↻ Sync all" button fires all three sources at once. While a run is in progress the button polls `*-sync-live.log` (written continuously by the script) and displays a live log. A `*-sync-running` flag file is present during the run and deleted on exit; a background `setInterval` watches for it so cron-triggered runs are also reflected automatically.
+- **Email status** — when `email-monthly-status.json`, `email-weekly-status.json`, or `email-yearly-status.json` are present in `/strava/`, an "Email sending" section appears with the last subject line, recipient and sent counts, and the run log for each mode.
+- **Cookie management** — when scrape mode is active, a "Session cookie" section shows green / amber / red status for the `_strava4_session` cookie validity for My Activities and/or the club leaderboard. An inline textarea lets you paste a fresh `_strava4_session` value; saving calls `/cgi-bin/update-cookie`, which writes the new value into both My Activities and leaderboard configs and clears the cached session age and CSRF files so the next run re-verifies it. Previously the cookie banner appeared on the My Activities dashboard and the club leaderboard page; it now lives exclusively on this page.
 - **Re-auth banner** — a Drive re-authorization banner appears when `drive-status.json` reports a token failure; clicking it opens the OAuth device-flow CGI at `/cgi-bin/drive-auth`.
-- Status is read from `strava-sync-status.json`, `healthsync-sync-status.json`, and `/strava/leaderboard-sync-status.json` in the web root.
+- Status is read from `strava-sync-status.json`, `healthsync-sync-status.json`, `/strava/leaderboard-sync-status.json`, and (when present) `email-{monthly,weekly,yearly}-status.json` in the web root.
 - The page matches the style of all other pages (dark mode, theme toggle, icon header, leaderboard link via HEAD probe).
 
 ---
@@ -125,7 +128,7 @@ A full-viewport page at `/strava/me/heatmap.html` (linked from the My Activities
 - **Leaflet.heat overlay** — all GPS-tracked activities rendered as a heat layer. Routes you ride frequently appear brighter (blue → orange → yellow gradient).
 - **Period filter** — Last 3 months (default), Last 30 days, Last 7 days, All time, or individual years built dynamically from your data.
 - **Sport-type filter** — defaults to Ride; built dynamically from unique sport types in your data; "All sports" shows everything.
-- **City label overlay** — `cities.json` is generated from [Overpass API](https://overpass-api.de/) on each run: all cities/towns with population > 15 000 within the bounding box of your GPS data are rendered as dot + name labels on a separate Leaflet pane (z-index 450) above the heat layer. Falls back to the previous `cities.json` if Overpass is unreachable.
+- **City label overlay** — city/town dot labels (from `cities.json`) are rendered on a separate Leaflet pane above the heat layer. `cities.json` must be pre-populated; it is no longer regenerated automatically from Overpass on each run.
 - **Dark basemap** — Esri World Dark Gray Base (free, no API key required); falls back to OSM on tile error.
 - **Activity + point count** shown in the top bar; map auto-fits to the visible tracks.
 

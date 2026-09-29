@@ -60,7 +60,9 @@ Existing activities are matched by Strava ID and updated in place — no duplica
 
 ### Cookie health banner
 
-The My Activities dashboard shows a green / amber / red banner indicating when the `_strava4_session` cookie was last verified and when it will expire (~30 days). The banner is hidden in API mode.
+The **Data completeness** page (`/strava/me/data-quality.html`) shows a green / amber / red status card indicating when the `_strava4_session` cookie was last verified and when it needs to be refreshed (~30 days). The section is hidden in API mode and when no scrape-mode config is active.
+
+An inline form on the same page lets you paste a fresh `_strava4_session` value directly from the browser (DevTools → Application → Cookies → strava.com); saving it calls `/cgi-bin/update-cookie`, which writes the new value to both My Activities and leaderboard configs and clears the cached session files so the next sync re-verifies it.
 
 ### Health alert emails
 
