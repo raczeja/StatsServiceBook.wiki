@@ -173,6 +173,30 @@ The `.ndjson` store is additive. API-mode entries use a content-hash string as t
 
 Old entries keep their first-seen dates; new scrape-mode entries get real dates going forward.
 
+### How stats are parsed, and what gets dropped
+
+The club feed returns each activity's three headline stats (`stat_one`, `stat_two`, `stat_three`) **in an order that depends on the activity type**, and labels each one with a `*_subtitle` (`Distance`, `Elev Gain`, `Time`, `Pace`, `Cal`, `Avg HR`, `Avg Power`, …). For example:
+
+```
+# Outdoor ride:      Distance / Elev Gain / Time
+# Run:               Distance / Pace      / Time
+# Indoor ride (HR):  Time     / Cal       / Avg HR   ← no Distance stat at all
+```
+
+The parser reads distance/elevation/time **from the stat whose subtitle names it**, not from a fixed position. (Older feeds without subtitles fall back to the positional assumption.) This prevents a value like `"14m 6s"` (Time) from being mis-read as `146 km` of distance.
+
+On top of that, three guards drop junk before it reaches the store, so a distance-less or mis-parsed activity never lands on the distance leaderboard:
+
+| Guard | Drops |
+| ----- | ----- |
+| `distance > 0` | distance-less activities (indoor cycling, yoga, weights, …) |
+| `distance ≤ 2000 km` | impossible single-activity distances |
+| average speed ≤ 80 km/h | physically-impossible speeds that flag a unit/stat mis-parse |
+
+Distances are stored as whole metres (the parser rounds `km × 1000`), so the `.ndjson` store stays free of floating-point noise.
+
+**Note:** these guards filter *incoming feed entries*. An already-stored bad row is not removed by a normal run — delete it from `activities_<clubid>.ndjson` by hand (back up first), then re-run `strava-leaderboard`.
+
 ### Testing locally before the cutover
 
 Test against real Strava data without touching the router's live leaderboard. Prerequisites: Podman (or Docker), PowerShell.

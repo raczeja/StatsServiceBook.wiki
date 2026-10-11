@@ -21,6 +21,7 @@
 | **Bike service CGI (read/write)** | `http://<router-ip>/cgi-bin/bike-service` |
 | **Bike service data store** | `$STRAVA_MY_BIKE_DATA` (default `$STRAVA_MY_STATE_DIR/bike-service.json`) |
 | **Annual goals CGI (read/write)** | `http://<router-ip>/cgi-bin/ride-goals` |
+| **Send email CGI** | `http://<router-ip>/cgi-bin/send-email` (POST JSON `{type, email_to?}` — triggers email in background; `email_to` overrides recipients) |
 | **Annual goals data store** | `$STRAVA_MY_GOALS_DATA` / `$HEALTHSYNC_GOALS_DATA` (default `$STATE_DIR/ride-goals.json`) |
 | **My activities JSON** | `http://<router-ip>/strava/me/activities.json` |
 | **Per-activity detail JSON** | `$STRAVA_MY_DETAIL_DIR/<id>.json` (default `…/strava/me/details/`) |
@@ -114,6 +115,12 @@ For a club the store stays small for years, but it is the one file to watch if f
 ### Names are truncated
 
 Strava truncates last names to an initial in the club feed (e.g. `John D.`). Athletes are grouped by `firstname|lastname|profile_medium`, matching the main app's `buildAthleteKey`. Activities are deduped by a content signature of those names plus the activity's shape — so two genuinely identical activities by the same person collapse into one.
+
+The script tries to recover full surnames from other entries and from the club's leaderboard endpoint, but it does so **conservatively**: it only fills a blank surname or extends a matching initial (`K.` → `Król`), and never overwrites one surname with a different one. Once it sees that a first name maps to two different full surnames, it stops auto-filling that first name entirely. This keeps two athletes who share a first name (e.g. `Piotr Król` vs `Piotr Zając`) from being merged — at the cost that a brand-new activity whose surname Strava hides may show as just the first name until it can be resolved. To force a surname, add it to `name-overrides.json` (keyed by first name) in `STRAVA_STATE_DIR`.
+
+### Indoor / zero-distance activities are excluded
+
+The club leaderboard ranks by distance, so activities the feed reports with no distance (indoor cycling, yoga, weights, …) are dropped and never counted. Activities with impossible distances or average speeds (a sign of a feed stat mis-parse) are dropped too. See [Data-Source-Scrape-Mode → How stats are parsed](Data-Source-Scrape-Mode#how-stats-are-parsed-and-what-gets-dropped). These guards only filter new feed entries; a bad row already in `activities_<clubid>.ndjson` must be removed by hand (back up the file first) and the leaderboard re-run.
 
 ### Rate limits
 
