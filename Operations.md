@@ -120,7 +120,9 @@ The script tries to recover full surnames from other entries and from the club's
 
 ### Indoor / zero-distance activities are excluded
 
-The club leaderboard ranks by distance, so activities the feed reports with no distance (indoor cycling, yoga, weights, …) are dropped and never counted. Activities with impossible distances or average speeds (a sign of a feed stat mis-parse) are dropped too. See [Data-Source-Scrape-Mode → How stats are parsed](Data-Source-Scrape-Mode#how-stats-are-parsed-and-what-gets-dropped). These guards only filter new feed entries; a bad row already in `activities_<clubid>.ndjson` must be removed by hand (back up the file first) and the leaderboard re-run.
+The club leaderboard ranks by distance, so activities the feed reports with no distance (indoor cycling, yoga, weights, …) are dropped and never counted. Activities with impossible distances, a zero moving time paired with a non-zero distance, or impossible average speeds (all signs of a feed stat mis-parse) are dropped too. See [Data-Source-Scrape-Mode → How stats are parsed](Data-Source-Scrape-Mode#how-stats-are-parsed-and-what-gets-dropped).
+
+These checks run in two places: they filter **new** feed entries on the way into the store, and a **retroactive sanity-purge** re-applies them to every row already in `activities_<clubid>.ndjson` on each run. So a bad row written by an older parser (for example an indoor ride whose `1h 40m` time stat was once read as `140 km`) is removed automatically on the next `strava-leaderboard` run — no manual editing needed. The run log notes it: `club <id>: purged N implausible stored entries (zero-time/over-speed/over-distance)`.
 
 ### Rate limits
 

@@ -185,17 +185,18 @@ The club feed returns each activity's three headline stats (`stat_one`, `stat_tw
 
 The parser reads distance/elevation/time **from the stat whose subtitle names it**, not from a fixed position. (Older feeds without subtitles fall back to the positional assumption.) This prevents a value like `"14m 6s"` (Time) from being mis-read as `146 km` of distance.
 
-On top of that, three guards drop junk before it reaches the store, so a distance-less or mis-parsed activity never lands on the distance leaderboard:
+On top of that, four guards drop junk, so a distance-less or mis-parsed activity never lands on the distance leaderboard:
 
 | Guard | Drops |
 | ----- | ----- |
 | `distance > 0` | distance-less activities (indoor cycling, yoga, weights, …) |
 | `distance ≤ 2000 km` | impossible single-activity distances |
+| `moving_time > 0` | a non-zero distance paired with zero time — the mis-parse where an indoor ride's `1h 40m` time stat is read as `140 km` (its own time stat then parses to 0) |
 | average speed ≤ 80 km/h | physically-impossible speeds that flag a unit/stat mis-parse |
 
 Distances are stored as whole metres (the parser rounds `km × 1000`), so the `.ndjson` store stays free of floating-point noise.
 
-**Note:** these guards filter *incoming feed entries*. An already-stored bad row is not removed by a normal run — delete it from `activities_<clubid>.ndjson` by hand (back up first), then re-run `strava-leaderboard`.
+**Retroactive clean-up:** these guards run in two places. They filter *incoming feed entries* on the way into the store, and a **sanity-purge pass re-applies them to every row already in `activities_<clubid>.ndjson` on each run**. So a bad row written by an older parser — before this activity type was understood — is removed automatically on the next `strava-leaderboard` run; no manual editing is needed. The run log reports it as `club <id>: purged N implausible stored entries (zero-time/over-speed/over-distance)`. (A distance-less indoor row with `distance 0` is kept — it contributes nothing to the distance board and is not a mis-parse.)
 
 ### Testing locally before the cutover
 
