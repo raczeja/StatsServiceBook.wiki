@@ -74,6 +74,8 @@ Replace `2026-07` with any `YYYY-MM` value to send the leaderboard for that mont
 
 Leaderboard dates are *first-seen* dates in API mode (approximate) and real activity dates in scrape mode. The monthly filter uses whatever date is stored in the NDJSON activity store.
 
+Athletes whose **total** distance for the period is zero are excluded from the leaderboard tables (monthly, weekly, and yearly top-5). This drops indoor/distance-less rides (e.g. spinning, yoga) that would otherwise appear as empty `0.0 km` rows on a distance board. An athlete who also recorded a real outdoor ride still appears, and their indoor time is still summed into their total.
+
 ---
 
 ## Weekly leaderboard email
