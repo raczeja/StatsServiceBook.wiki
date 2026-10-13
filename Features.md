@@ -39,7 +39,11 @@ Walk and Hike activities show an extra **Steps** card — estimated total steps 
 
 **Climb detection** — when a GPX file is available the route map highlights **every** qualifying continuous climb (blue segment, green start marker, red end marker). A stat card shows the gain/avg-grade/distance and, when more than one climb qualifies, carries ‹ › arrows and an N/M counter to flip between them — opening on the longest. The algorithm is sport-aware: a climb must exceed a minimum elevation gain, minimum horizontal distance (100 m), and a minimum average grade before it qualifies. A drop of more than 30 m from the highest point reached resets the climb window.
 
+![climb detection on map](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/activity-detail-climbing.png)
+
 **Climbing analysis chart** — a dedicated per-climb elevation profile (Magene-style), driven by the same ‹ › switcher as the climb card and map. Its x-axis runs 0 → the selected climb's own distance in km, and the profile is filled by **gradient band**: HC (>12 %, red), Cat1 (9–12 %, orange), Cat2 (6–9 %, yellow), Cat3 (3–6 %, green), Cat4 (0–3 %, blue). Stat tiles above the chart show average gradient, maximum gradient, climb distance, accumulated climb, and the climb's route position (km into the activity). The **currently-selected** climb is redrawn on the route map in those same gradient colours (over a dark casing so the bands stay legible on map tiles), kept in sync with the switcher; the other detected climbs stay plain blue. The map opens zoomed to the shown climb (the **Full route** button zooms back out to the whole ride).
+
+![climbing analysis chart](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/activity-detail-climb-profile.png)
 
 Default thresholds (all configurable in `/etc/strava-my-activities.conf`):
 
