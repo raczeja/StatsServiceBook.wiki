@@ -45,6 +45,10 @@ Walk and Hike activities show an extra **Steps** card — estimated total steps 
 
 ![climbing analysis chart](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/activity-detail-climb-profile.png)
 
+**Gradient distribution** — a donut chart that breaks the **whole activity** (not just the detected climbs) down by gradient band, so you can see at a glance how much of the ride was spent climbing hard versus rolling or descending. It uses the same colours as the climbing-analysis chart, with flat/descending terrain split out as its own slice: HC (>12 %, red), Cat1 (9–12 %, orange), Cat2 (6–9 %, yellow), Cat3 (3–6 %, green), Cat4 (0–3 %, blue), and Other (<0 %, grey). The centre of the donut shows the total distance, and a legend lists the kilometres in each band. The distribution is built from the full GPX track — elevation smoothed into ~100 m blocks so the bands reflect real terrain rather than per-point GPS noise — or, for Strava-API activities that carry only per-km splits, from the splits' distance and elevation change. It appears whenever the activity has elevation data, independent of whether any climb qualified. On desktop it sits next to the climbing analysis (which takes the wider column); on mobile it drops to its own full-width row. Like every other chart on the page, it is computed entirely in the browser — the router does no extra work.
+
+![gradient distribution chart](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/activity-detail-gradient-dist.png)
+
 Default thresholds (all configurable in `/etc/strava-my-activities.conf`):
 
 | Sport | Min gain | Min grade |
@@ -77,7 +81,7 @@ Strava's `/clubs/{id}/activities` feed returns **no dates and no activity IDs** 
 
 - **Month / year filter** — defaults to the current month; filter back through full accumulated history.
 - **Multiple clubs** — set `STRAVA_CLUB_IDS="123456,789012"` (comma-separated); each club gets its own store and per-club leaderboard JSON; the dashboard lets you switch between them.
-- **Ranking** — grouped by athlete, summed distance / time / elevation, ranked by total distance, avg speed in km/h.
+- **Ranking** — grouped by athlete, summed distance / time / elevation, ranked by total distance, avg speed in km/h. Athletes are keyed on their **Strava athlete ID** (recovered from the feed or the avatar URL in scrape mode), so two members who share a first name are never merged; grouping falls back to first + last name only when no ID is available. See [Operations → Names are truncated](Operations#names-are-truncated).
 - **Scrape mode** — uses the same internal feed endpoint Strava's web app uses; gives real activity dates and IDs. Required after the Club Activities API was deprecated in September 2026.
 
 Each club block contains up to six sections (all reorderable — see [Section reordering](#section-reordering)):
