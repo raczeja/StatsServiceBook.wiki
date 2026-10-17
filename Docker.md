@@ -1,7 +1,7 @@
 # Docker
 
 StatsServiceBook is available as a pre-built Docker image on Docker Hub at
-[`raczeja/statsservicebook`](https://hub.docker.com/r/raczeja/statsservicebook).
+[`jraczek/statsservicebook`](https://hub.docker.com/r/jraczek/statsservicebook).
 The image bundles all three data-source pipelines (Strava API, Strava scrape
 mode, HealthSync/Google Drive) under **crond + lighttpd** on Alpine Linux.
 Mount your config file, start the container, and the pages are live on port 80.
@@ -67,7 +67,7 @@ docker run -d --name statsservicebook \
   -v statsservicebook_data:/data \
   -e TZ=Europe/Warsaw \
   -e RUN_ON_START=1 \
-  raczeja/statsservicebook:latest
+  jraczek/statsservicebook:latest
 ```
 
 ---
@@ -124,7 +124,7 @@ lines for the data sources you use:
 ```yaml
 services:
   statsservicebook:
-    image: raczeja/statsservicebook:latest
+    image: jraczek/statsservicebook:latest
     ports:
       - "80:80"
     environment:
