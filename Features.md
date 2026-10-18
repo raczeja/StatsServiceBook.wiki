@@ -280,6 +280,18 @@ Every page except the heatmap (which is already dark by design) has a **🌙 / �
 
 ---
 
+## Auto-refresh after a sync
+
+The My Activities dashboard, Stats page and club leaderboard update themselves when a sync finishes — no manual reload.
+
+- The shared `offline.js` sends a `HEAD` request for `activities.json` every 60 s while the tab is visible, and again when you switch back to the tab. It compares `ETag` / `Last-Modified` / `Content-Length` with the previous check (the first check only records the baseline).
+- On a change the page refetches `activities.json` and re-renders in place, then shows a "Data updated" toast. Year / month / sport selections (and sort order on the dashboard) are preserved where still valid.
+- Coming back online after being offline also triggers a refresh, because the page may have been drawn from the offline cache.
+- Not active on the bike page (read/write — unsaved edits must never be overwritten), the activity detail page, heatmap or data-quality page.
+- Cost: one tiny HEAD per minute per open tab; nothing runs on the router besides uhttpd.
+
+---
+
 ## Data management
 
 ### Historical sync
