@@ -9,7 +9,7 @@ Use this when your Strava API subscription lapses (or when the Club Activities A
 See [Data-Source-Scrape-Mode](Data-Source-Scrape-Mode) for complete step-by-step instructions. Summary:
 
 1. Get a `_strava4_session` cookie from your browser DevTools
-2. Set `STRAVA_MY_SOURCE="scrape"` and `STRAVA_SESSION_COOKIE="..."` in `/etc/strava-my-activities.conf` (for My Activities), or `STRAVA_SOURCE="scrape"` and `STRAVA_SESSION_COOKIE="..."` in `/etc/strava-leaderboard.conf` (for the club leaderboard)
+2. Set `STRAVA_MY_SOURCE="scrape"` and `STRAVA_SESSION_COOKIE="..."` in `/etc/strava-my-activities.conf` (for My Activities). The club leaderboard is always scrape mode: just set `STRAVA_SESSION_COOKIE="..."` in `/etc/strava-leaderboard.conf`
 3. For the club leaderboard, set `STRAVA_SCRAPE_START_DATE` to avoid overlap duplicates at transition
 4. Deploy updated scripts: `scp strava-leaderboard.sh root@192.168.1.1:/usr/bin/strava-leaderboard && scp strava-lib.sh root@192.168.1.1:/usr/bin/strava-lib.sh`
 5. Run once to verify: `strava-leaderboard`

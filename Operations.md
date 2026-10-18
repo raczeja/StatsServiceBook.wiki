@@ -100,11 +100,9 @@ All five knobs are optional and commented out in `config.example`; the defaults 
 
 ## Limitations and notes
 
-### Dates are approximate (API mode only)
+### Dates
 
-In `STRAVA_SOURCE=api` mode the club feed carries no real activity dates, so each activity is dated by the **day the script first saw it**, not when it was performed. Run daily, that is accurate to within a day or two; an activity older than the ~2-week feed window when you first install will be dated to install day.
-
-In `STRAVA_SOURCE=scrape` mode, real activity dates are available and used directly — no approximation needed. When you switch from API to scrape mode, old entries keep their first-seen dates and new ones get real dates going forward.
+The club leaderboard uses real activity dates from the Strava club feed (converted to your local calendar day via `STRAVA_TZ`). Activities that were stored by the old API mode keep their original first-seen dates.
 
 ### The store grows over time
 

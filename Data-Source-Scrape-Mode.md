@@ -5,7 +5,7 @@ Scrape mode uses the same internal endpoints Strava's own web dashboard uses, au
 Two distinct scripts have scrape mode:
 
 - **My Activities scrape mode** (`STRAVA_MY_SOURCE=scrape`) — replaces the Strava `/athlete/activities` API
-- **Club leaderboard scrape mode** (`STRAVA_SOURCE=scrape`) — replaces the `/clubs/{id}/activities` API (deprecated 2026-09-01)
+- **Club leaderboard scrape mode** — replaces the `/clubs/{id}/activities` API (deprecated 2026-09-01)
 
 ---
 
@@ -92,9 +92,9 @@ powershell -ExecutionPolicy Bypass -File test\run-scrape-test.ps1 `
 
 ### When to use
 
-Strava removes the `/clubs/{id}/activities` API on **2026-09-01**. Switch to `STRAVA_SOURCE=scrape` when the API stops responding.
+Strava removed the `/clubs/{id}/activities` API (2026-09-01), so scrape mode is the **only** way the club leaderboard works — there is no `STRAVA_SOURCE` switch for it any more (an old `STRAVA_SOURCE="api"` line is ignored with a log warning).
 
-Scrape mode gives **real activity dates and Strava IDs** (not first-seen approximations).
+Scrape mode gives **real activity dates and Strava IDs**, and each run **refreshes stored activities that were edited on Strava** (elevation, distance, title, sport) while they are still in the feed.
 
 ### Step 1 — Get a session cookie
 
@@ -113,12 +113,11 @@ vi /etc/strava-leaderboard.conf
 Add or change:
 
 ```sh
-STRAVA_SOURCE="scrape"
 STRAVA_SESSION_COOKIE="<paste _strava4_session value here>"
 STRAVA_CLUB_IDS="123456,789012"
 ```
 
-The OAuth credentials can remain but are ignored in scrape mode.
+`STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` and `STRAVA_REFRESH_TOKEN` are no longer used by the leaderboard and can be deleted.
 
 ### Step 3 — Avoid overlap duplicates at transition
 
@@ -216,4 +215,4 @@ powershell -ExecutionPolicy Bypass -File test\run-scrape-test.ps1
 
 The `-Serve` flag starts a Python HTTP server on port 8088 (change with `-Port 9090`). The browser opens automatically. Press **Enter** to stop.
 
-The test builds a minimal Alpine image, runs `strava-leaderboard.sh` with `STRAVA_SOURCE=scrape`, writes HTML/JSON to a Windows temp directory, and serves that directory. The router's live leaderboard is completely unaffected.
+The test builds a minimal Alpine image, runs `strava-leaderboard.sh`, writes HTML/JSON to a Windows temp directory, and serves that directory. The router's live leaderboard is completely unaffected.

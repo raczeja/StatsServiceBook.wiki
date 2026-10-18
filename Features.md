@@ -77,12 +77,13 @@ For each activity, temperature (actual + feels-like), wind speed + direction, WM
 
 ![club-dashboard](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/club-dashboard.png)
 
-Strava's `/clubs/{id}/activities` feed returns **no dates and no activity IDs** — it's just recent activity. The script works around this by accumulating a persistent NDJSON store and stamping each newly seen activity with today's date as "first seen". In scrape mode, real activity dates are available directly.
+Strava removed the Club Activities API, so the leaderboard reads the same club feed Strava's web app uses, authenticated with your browser session cookie. The feed carries real activity dates and Strava activity IDs; the script accumulates them in a persistent NDJSON store (one store per club).
 
 - **Month / year filter** — defaults to the current month; filter back through full accumulated history.
 - **Multiple clubs** — set `STRAVA_CLUB_IDS="123456,789012"` (comma-separated); each club gets its own store and per-club leaderboard JSON; the dashboard lets you switch between them.
 - **Ranking** — grouped by athlete, summed distance / time / elevation, ranked by total distance, avg speed in km/h. Athletes are keyed on their **Strava athlete ID** (recovered from the feed or the avatar URL in scrape mode), so two members who share a first name are never merged; grouping falls back to first + last name only when no ID is available. See [Operations → Names are truncated](Operations#names-are-truncated).
-- **Scrape mode** — uses the same internal feed endpoint Strava's web app uses; gives real activity dates and IDs. Required after the Club Activities API was deprecated in September 2026.
+- **Edited activities are refreshed** — Strava lets athletes edit an activity after posting it (e.g. corrected elevation). Every run compares the feed with the store by activity ID and updates the stored distance, time, elevation, title and sport of rows that changed. A feed elevation of `0` never overwrites a stored value, and `firstSeen`/athlete fields are left alone. Only activities still visible in the feed (roughly the last 3–4 weeks) are refreshed; older rows stay as stored.
+- **Scrape-only** — there is no API mode any more. An old `STRAVA_SOURCE="api"` config line is ignored with a warning in the log.
 
 Each club block contains up to six sections (all reorderable — see [Section reordering](#section-reordering)):
 
