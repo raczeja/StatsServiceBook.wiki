@@ -25,7 +25,7 @@ Once an activity has its cached detail file (`GET /activities/{id}`), its name i
 
 Cycling-specific metrics (VAM, power, work) appear only when present. The temperature badge distinguishes device-sensor readings from Open-Meteo historical/forecast values.
 
-Walk and Hike activities show an extra **Steps** card — estimated total steps computed as `avg_cadence × 2 × moving_time`, with a tooltip explaining the formula.
+Walk and Hike activities show an extra **Steps** card — estimated total steps computed as `avg_cadence × 2 × moving_time` (or `distance ÷ 0.75 m` when there is no step/cadence data), with a tooltip explaining the formula.
 
 **Charts** (each shown only when the activity carries that data):
 - Interactive **route map** — Leaflet + OpenStreetMap tiles; needs internet in the viewing browser. On touch devices it uses **cooperative gestures**: a one-finger swipe scrolls the page (and briefly shows a "Use two fingers to move the map" hint overlay) instead of being captured by the map, while two fingers pan and zoom. This keeps the page scrollable past the map, which is especially important in landscape where the map can fill the viewport. On non-touch devices the map pans with a normal mouse drag as before.
@@ -36,6 +36,8 @@ Walk and Hike activities show an extra **Steps** card — estimated total steps 
 - **Temperature** chart — device/air temperature (°C) from the GPX track (`<gpxtpx:atemp>` or `<temp>`), on the same distance x-axis as the other charts, with a Min / Avg / Max summary. The **first 3 km are dropped**, because a device temperature sensor starts at the storage (e.g. garage) temperature and only settles to ambient once riding; on rides shorter than 3 km all readings are kept.
 - **Heart-rate zones** — six descriptive zones by % of HRmax: Relaxed (<50%), Healthy (50–60%), Fat Burn (60–70%), Aerobic (70–80%), Strength Training (80–90%), Red-line (≥90%), each with time and percentage of the activity spent in it. HRmax is `220 − age` (when `BIRTH_YEAR` is set) or the activity's peak recorded HR.
 - **Maximum average heart rate** curve — for GPX activities with recorded HR samples, the best average HR sustained over each window length (5 s … 180 min), shown on its own log-scaled duration axis, separate from the distance-based charts
+
+**Route map extras** — direction chevrons are drawn along the route (constant on-screen spacing, rebuilt on zoom), and a **Hide climbs** button next to **Full route** toggles all climb overlays.
 
 **Climb detection** — when a GPX file is available the route map highlights **every** qualifying continuous climb (blue segment, green start marker, red end marker). A stat card shows the gain/avg-grade/distance and, when more than one climb qualifies, carries ‹ › arrows and an N/M counter to flip between them — opening on the longest. The algorithm is sport-aware: a climb must exceed a minimum elevation gain, minimum horizontal distance (100 m), and a minimum average grade before it qualifies. A drop of more than 30 m from the highest point reached resets the climb window.
 
@@ -203,6 +205,10 @@ When two or more bikes have any recorded data, a **Bike Statistics** section app
 The currently selected bike is highlighted in the table (bold accent color, outline header). The comparison table is the "Bike statistics" section and can be reordered like any other section on the page.
 
 ![bike-stats-multi](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/bike-stats-multi.png)
+
+### Service work queue
+
+When at least one part reaches **90 %** of a service interval (the same threshold as the email WARNING tier), a **Service work queue** section appears at the top of the page. It is shown whether or not email alerts are enabled. It lists every service type across all bikes at ≥ 80 %, sorted by urgency (Overdue ≥ 100 %, Upcoming otherwise), plus parts flagged as needing replacement. **View bike** jumps to that bike's tab.
 
 ### Email alerts
 
