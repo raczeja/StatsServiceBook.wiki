@@ -54,7 +54,19 @@ strava-my-activities       # verify
 
 OpenWrt's `sysupgrade` wipes the overlay filesystem and reinstalls packages from scratch — **nothing installed by `install.sh` survives by default**. To protect your scripts, configs, and state data, list the paths in `/etc/sysupgrade.conf` — OpenWrt backs them up before flashing and restores them after.
 
-### One-time setup (run on the router)
+### Automatic restore (recommended)
+
+`install.sh` sets this up for you — no manual steps are needed after a firmware upgrade:
+
+1. It stages a copy of the repo in `<STRAVA_MY_STATE_DIR>/install-bundle` (override with `STRAVA_BUNDLE_DIR`) — keep this on persistent storage such as a USB disk.
+2. It installs `/etc/strava-restore.sh` + `/etc/strava-restore.conf` and adds a line to `/etc/rc.local`.
+3. It appends every installed path, the state dirs, and the restore files to `/etc/sysupgrade.conf`.
+
+On the first boot after a sysupgrade, the hook notices `/usr/bin/strava-lib.sh` is gone, waits for the network, reinstalls the packages, re-runs the bundled `install.sh`, then regenerates the pages with `strava-my-activities`, `strava-leaderboard` and `healthsync-activities` (HealthSync is skipped while its config is missing or still the template). On a normal boot it does nothing. Progress is logged to `strava-restore.log` in the parent of the bundle directory (e.g. `/mnt/sda5/strava-my-activities/strava-restore.log`).
+
+Requirements: working internet on first boot (packages are downloaded) and the USB disk mounted (the hook waits up to 5 minutes for it). Re-run `install.sh` after updating the repo so the bundle stays current.
+
+### Manual setup (only if you don't use the automatic restore)
 
 ```sh
 cat >> /etc/sysupgrade.conf << 'EOF'
@@ -79,6 +91,8 @@ EOF
 ```
 
 `/etc/sysupgrade.conf` itself is always preserved by sysupgrade — this is a one-time step.
+
+> **Web dir links:** if both `STRAVA_MY_WEB_DIR` and `HEALTHSYNC_WEB_DIR` are relocated to different directories, `install.sh` links `/www/strava/me` to whichever has the newer `activities.json`, so a stale HealthSync dir can't hide your My Activities pages. If `/strava/me/` shows an empty listing, check `ls -l /www/strava/me`.
 
 ### Post-sysupgrade restore steps
 
