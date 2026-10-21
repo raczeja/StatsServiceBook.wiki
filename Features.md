@@ -11,6 +11,7 @@ The `/athlete/activities` endpoint returns full activity objects with real Strav
 - **Sortable table** — distance, time, stopped time, elevation, avg/max speed, **VAM** (vertical ascent rate in m/h), avg HR, avg power, work in kJ. Power / HR / VAM columns show "—" when the activity doesn't carry that data.
 - **Year / month / sport-type filters** — all client-side; the page fetches a single `activities.json` and filters in the browser.
 - **Period "bests" strip** — longest ride, most climbing, fastest avg speed, best VAM, most work — recomputed for the current filter selection. The "Longest climb" tile shows the best single continuous climb computed from GPX files; it displays "—" when no GPX data is available for the filtered set.
+- **Max speed column (GPX fallback)** — when a record carries no `max_speed` (typical for scrape mode), the render step computes it server-side from the GPX track (distance ÷ time over a ~6 s centred window, same as the detail page card) and caches it in `max-speeds.json`. It is computed once per activity, in batches (`STRAVA_CLIMB_BATCH`, default 50 per run, checkpointed every 10), and discarded automatically if the algorithm version changes; failed results are retried on later runs.
 - **Monthly bar charts** — distance, time, and elevation per month for the selected year.
 
 ---

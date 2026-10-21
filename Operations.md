@@ -27,6 +27,7 @@
 | **Per-activity detail JSON** | `$STRAVA_MY_DETAIL_DIR/<id>.json` (default `…/strava/me/details/`) |
 | **My activity store** | `$STRAVA_MY_STATE_DIR/activities.ndjson` |
 | **Detail backfill skip list** | `$STRAVA_MY_STATE_DIR/detail-skip.txt` |
+| **GPX max-speed cache** | `$STRAVA_MY_STATE_DIR/max-speeds.json` (+ `max-speeds.sig`; delete to force a recompute) |
 | **My activities token state** | `$STRAVA_MY_STATE_DIR/token.json` (chmod 600) |
 | **My activities log** | `/var/log/strava-my-activities.log` |
 | **HealthSync Drive auth status** | `$HEALTHSYNC_WEB_DIR/drive-status.json` (`ok:true` / `ok:false`) |
