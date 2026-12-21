@@ -24,7 +24,8 @@ docker run -d --name statsservicebook \
   -v statsservicebook_data:/data \
   -e TZ=Europe/Warsaw \
   -e RUN_ON_START=1 \
-  jraczek/statsservicebook:latest
+  jraczek/statsservicebook:latest \
+  && echo "Started. Open http://localhost/strava/me/settings.html"
 
 # Podman (rootless cannot bind port 80 — use a high port)
 podman run -d --name statsservicebook \
@@ -32,10 +33,11 @@ podman run -d --name statsservicebook \
   -v statsservicebook_data:/data \
   -e TZ=Europe/Warsaw \
   -e RUN_ON_START=1 \
-  docker.io/jraczek/statsservicebook:latest
+  docker.io/jraczek/statsservicebook:latest \
+  && echo "Started. Open http://localhost:8080/strava/me/settings.html"
 
 # Compose (docker compose or podman compose, uses the repo docker-compose.yml)
-docker compose up -d
+docker compose up -d && echo "Started. Open http://localhost/strava/me/settings.html"
 ```
 
 On first start the entrypoint creates the three config files in the volume
