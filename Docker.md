@@ -4,71 +4,83 @@ StatsServiceBook is available as a pre-built Docker image on Docker Hub at
 [`jraczek/statsservicebook`](https://hub.docker.com/r/jraczek/statsservicebook).
 The image bundles all three data-source pipelines (Strava API, Strava scrape
 mode, HealthSync/Google Drive) under **crond + lighttpd** on Alpine Linux.
-Mount your config file, start the container, and the pages are live on port 80.
+Start the container, open the Settings page to enter your credentials, and the pages are live on port 80.
 
 ## Prerequisites
 
 - Docker ≥ 20 or Podman ≥ 4
-- One filled-in config file (see [Configuration](#configuration) below)
-- Credentials for your chosen data source (Strava API / scrape / HealthSync)
+- Credentials for your chosen data source (Strava API / scrape / HealthSync) — you paste them into the Settings page; see the data-source guides
 
 ---
 
-## Quick start
+## Quick start (Settings page, no config file)
 
-### 1. Get a config template
-
-Copy the template for your data source from the `docker/` directory:
+### 1. Start the container
 
 ```sh
-# Strava API or scrape mode:
-cp docker/strava-my-activities.conf.example my-activities.conf
+# Docker
+docker run -d --name statsservicebook \
+  -p 80:80 \
+  -v statsservicebook_data:/data \
+  -e TZ=Europe/Warsaw \
+  -e RUN_ON_START=1 \
+  jraczek/statsservicebook:latest
 
-# HealthSync / Google Drive:
-cp docker/healthsync-activities.conf.example healthsync.conf
+# Podman (rootless cannot bind port 80 — use a high port)
+podman run -d --name statsservicebook \
+  -p 8080:80 \
+  -v statsservicebook_data:/data \
+  -e TZ=Europe/Warsaw \
+  -e RUN_ON_START=1 \
+  docker.io/jraczek/statsservicebook:latest
 
-# Club leaderboard (optional, in addition to my-activities):
-cp docker/strava-leaderboard.conf.example leaderboard.conf
+# Compose (docker compose or podman compose, uses the repo docker-compose.yml)
+docker compose up -d
 ```
 
-### 2. Fill in credentials
+On first start the entrypoint creates the three config files in the volume
+(`/data/config/`) from the Docker templates and writes the Settings page.
+Until the first sync, `/strava/me/` redirects to the Settings page.
 
-Edit the file you copied. The minimum required fields are:
+### 2. Configure on the Settings page
+
+Open **http://localhost/strava/me/settings.html** (`http://localhost:8080/...` with the
+Podman example). Fill in the source(s) you use and save:
 
 | Source | Required fields |
 |--------|----------------|
 | Strava API | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` |
 | Strava scrape | `STRAVA_MY_SOURCE=scrape`, `STRAVA_SESSION_COOKIE` |
 | HealthSync | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `DRIVE_FOLDER_ID` |
+| Club leaderboard | `STRAVA_SESSION_COOKIE`, `STRAVA_CLUB_IDS` |
 
-All path variables (`STRAVA_MY_STATE_DIR`, `HEALTHSYNC_STATE_DIR`, etc.) are
-pre-set to `/data/...` in the Docker templates — do not change them unless you
-know what you are doing.
+Settings are stored in the `/data` volume and survive restarts and image upgrades.
+A source whose credentials are still empty is skipped quietly. Leave the folder
+options (`*_WEB_DIR`, `*_STATE_DIR`) at their `/data` defaults — the **Apply paths**
+button is meant for the router.
 
-### 3. Start with docker compose (recommended)
-
-```sh
-# Edit docker-compose.yml — uncomment the config volume line that matches your
-# data source, then:
-docker compose up -d
-
-# Watch startup logs:
-docker compose logs -f
-```
-
-Open **http://localhost/strava/me/** once the first run completes.
-
-### 3b. Or start with docker run
+### 3. Run the first sync
 
 ```sh
-docker run -d --name statsservicebook \
-  -p 80:80 \
-  -v "$(pwd)/my-activities.conf:/etc/strava-my-activities.conf:ro" \
-  -v statsservicebook_data:/data \
-  -e TZ=Europe/Warsaw \
-  -e RUN_ON_START=1 \
-  jraczek/statsservicebook:latest
+docker exec statsservicebook ssb-run my          # or: leaderboard | healthsync
 ```
+
+Otherwise it runs at the next cron time (and at every container start with
+`RUN_ON_START=1`). Then open **http://localhost/strava/me/**. For Podman replace
+`docker` with `podman`.
+
+### Advanced: mount a ready-made config instead
+
+Copy a template from `docker/`, fill it in and bind-mount it read-only:
+
+```sh
+cp docker/strava-my-activities.conf.example my-activities.conf
+docker run ... -v "$(pwd)/my-activities.conf:/etc/strava-my-activities.conf:ro" ...
+```
+
+A mounted file is copied over the volume copy at **every start**, so it overrides
+whatever was saved on the Settings page — don't mount a file if you want to edit
+in the browser.
 
 ---
 
@@ -76,31 +88,29 @@ docker run -d --name statsservicebook \
 
 ### Config files
 
-Each data source is enabled by mounting its config file into the container.
-Only the files you mount are activated — unmounted sources are silently ignored.
-
-| Mount path | Template | Purpose |
+| Live file (in the volume) | Template | Purpose |
 |------------|----------|---------|
-| `/etc/strava-my-activities.conf` | `docker/strava-my-activities.conf.example` | My Activities (Strava API or scrape) |
-| `/etc/strava-leaderboard.conf` | `docker/strava-leaderboard.conf.example` | Club leaderboard |
-| `/etc/healthsync-activities.conf` | `docker/healthsync-activities.conf.example` | HealthSync / Google Drive |
+| `/data/config/strava-my-activities.conf` | `docker/strava-my-activities.conf.example` | My Activities (Strava API or scrape) |
+| `/data/config/strava-leaderboard.conf` | `docker/strava-leaderboard.conf.example` | Club leaderboard |
+| `/data/config/healthsync-activities.conf` | `docker/healthsync-activities.conf.example` | HealthSync / Google Drive |
 
-You can mount more than one config file — all enabled sources run in cron and
-on `RUN_ON_START`.
+All three are created on first start and edited on the Settings page. Cron and
+`RUN_ON_START` go through `ssb-run`, which runs only the sources that have
+credentials filled in.
 
 ### Environment variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `TZ` | (UTC) | Timezone for cron scheduling and log timestamps |
-| `RUN_ON_START` | `0` | Set to `1` to run all enabled scripts once at container start |
+| `RUN_ON_START` | `0` | Set to `1` to sync every configured source once at container start |
 | `CRON_LEADERBOARD` | `50 23 * * *` | Cron schedule for `strava-leaderboard` |
 | `CRON_MY_ACTIVITIES` | `55 23 * * *` | Cron schedule for `strava-my-activities` |
 | `CRON_HEALTHSYNC` | `55 23 * * *` | Cron schedule for `healthsync-activities` |
 
 ### Persistent data volume
 
-The container writes all state (OAuth token cache, activity NDJSON store,
+The container writes all state (configs in `/data/config`, OAuth token cache, activity NDJSON store,
 per-activity detail JSON, bike-service data) to `/data`. Mount this as a
 named volume or host directory so data survives container restarts:
 
@@ -118,8 +128,9 @@ state in `/data` — it does not need to be persisted separately.
 
 ## docker-compose.yml reference
 
-The repo includes a ready-to-use `docker-compose.yml`. Uncomment the volume
-lines for the data sources you use:
+The repo includes a ready-to-use `docker-compose.yml` (also works with `podman compose`).
+No config mount is needed — configure on the Settings page. The commented mounts are
+the optional advanced setup:
 
 ```yaml
 services:
@@ -132,7 +143,7 @@ services:
       RUN_ON_START: "1"
     volumes:
       - statsservicebook_data:/data
-      - ./my-activities.conf:/etc/strava-my-activities.conf:ro
+      # - ./my-activities.conf:/etc/strava-my-activities.conf:ro
       # - ./leaderboard.conf:/etc/strava-leaderboard.conf:ro
       # - ./healthsync.conf:/etc/healthsync-activities.conf:ro
     restart: unless-stopped
@@ -147,9 +158,10 @@ volumes:
 
 ```sh
 # Run a single script now (inside the running container):
-docker exec statsservicebook strava-my-activities
-docker exec statsservicebook healthsync-activities
-docker exec statsservicebook strava-leaderboard
+docker exec statsservicebook ssb-run my           # skips if not configured
+docker exec statsservicebook ssb-run healthsync
+docker exec statsservicebook ssb-run leaderboard
+# or call a script directly: docker exec statsservicebook strava-my-activities
 ```
 
 ---
@@ -224,7 +236,7 @@ The workflow also supports manual dispatch from the GitHub Actions UI to push
 | Scheduler | OpenWrt cron | BusyBox crond (in image) |
 | State storage | `/mnt/sda5/...` (USB) | `/data` volume |
 | Port | 80 (served by router) | configurable (`-p HOST:80`) |
-| Config | SSH to `/etc/*.conf` | bind-mount from host |
+| Config | SSH to `/etc/*.conf` or the Settings page | Settings page (stored in `/data/config`) or bind-mount |
 
 The shell scripts themselves are identical — the image ships the same POSIX sh
 scripts that run on the router.
