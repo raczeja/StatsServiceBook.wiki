@@ -4,7 +4,7 @@ StatsServiceBook is available as a pre-built Docker image on Docker Hub at
 [`jraczek/statsservicebook`](https://hub.docker.com/r/jraczek/statsservicebook).
 The image bundles all three data-source pipelines (Strava API, Strava scrape
 mode, HealthSync/Google Drive) under **crond + lighttpd** on Alpine Linux.
-Start the container, open the Settings page to enter your credentials, and the pages are live on port 80.
+Start the container, open the Settings page to enter your credentials, and the pages are live on port 8080 (mapped to 80 inside the container).
 
 ## Prerequisites
 
@@ -20,14 +20,14 @@ Start the container, open the Settings page to enter your credentials, and the p
 ```sh
 # Docker
 docker run -d --name statsservicebook \
-  -p 80:80 \
+  -p 8080:80 \
   -v statsservicebook_data:/data \
   -e TZ=Europe/Warsaw \
   -e RUN_ON_START=1 \
   jraczek/statsservicebook:latest \
-  && echo "Started. Open http://localhost/strava/me/settings.html"
+  && echo "Started. Open http://localhost:8080/strava/me/settings.html"
 
-# Podman (rootless cannot bind port 80 — use a high port)
+# Podman (same command; rootless cannot bind port 80 anyway)
 podman run -d --name statsservicebook \
   -p 8080:80 \
   -v statsservicebook_data:/data \
@@ -37,7 +37,7 @@ podman run -d --name statsservicebook \
   && echo "Started. Open http://localhost:8080/strava/me/settings.html"
 
 # Compose (docker compose or podman compose, uses the repo docker-compose.yml)
-docker compose up -d && echo "Started. Open http://localhost/strava/me/settings.html"
+docker compose up -d && echo "Started. Open http://localhost:8080/strava/me/settings.html"
 ```
 
 On first start the entrypoint creates the three config files in the volume
@@ -46,8 +46,8 @@ Until the first sync, `/strava/me/` redirects to the Settings page.
 
 ### 2. Configure on the Settings page
 
-Open **http://localhost/strava/me/settings.html** (`http://localhost:8080/...` with the
-Podman example). Fill in the source(s) you use and save:
+Open **http://localhost:8080/strava/me/settings.html** (use port 80 instead if you
+mapped `-p 80:80`). Fill in the source(s) you use and save:
 
 | Source | Required fields |
 |--------|----------------|
@@ -68,7 +68,7 @@ docker exec statsservicebook ssb-run my          # or: leaderboard | healthsync
 ```
 
 Otherwise it runs at the next cron time (and at every container start with
-`RUN_ON_START=1`). Then open **http://localhost/strava/me/**. For Podman replace
+`RUN_ON_START=1`). Then open **http://localhost:8080/strava/me/**. For Podman replace
 `docker` with `podman`.
 
 ### Advanced: mount a ready-made config instead
@@ -139,7 +139,7 @@ services:
   statsservicebook:
     image: jraczek/statsservicebook:latest
     ports:
-      - "80:80"
+      - "8080:80"
     environment:
       TZ: Europe/Warsaw
       RUN_ON_START: "1"
@@ -200,7 +200,7 @@ Images are built for **linux/amd64**, **linux/arm64**, and **linux/arm/v7**
 ```sh
 docker build -t statsservicebook .
 docker run -d --name statsservicebook \
-  -p 80:80 \
+  -p 8080:80 \
   -v "$(pwd)/my-activities.conf:/etc/strava-my-activities.conf:ro" \
   -v statsservicebook_data:/data \
   -e TZ=Europe/Warsaw \
