@@ -99,6 +99,18 @@ Each club block contains up to six sections (all reorderable — see [Section re
 | **This year** | current-year data exists | Running totals for the current calendar year |
 | **All-time** | any data exists | Club all-time totals (km, activities, elevation, athletes) |
 
+### Monthly top 3 page
+
+![monthly-top3](https://raw.githubusercontent.com/raczeja/StatsServiceBook/main/test/screenshots/monthly-top3.png)
+
+`/strava/monthly.html` (linked from the club leaderboard) summarises the podium finishers per club:
+
+- **Podium standings** — top five athletes per club by podium points across the last 12 completed calendar months (3 points for 1st, 2 for 2nd, 1 for 3rd), with stacked points bars. Clubs with fewer than 12 covered months show their first available month and the coverage count.
+- **Monthly table** — one row per month with a top-three-by-distance column per club.
+- **Year in review** — one card per club for the year chosen in the dropdown (defaults to the latest year with data): total km as a share of Earth's circumference and elevation as multiples of Everest, a 12-bar km-per-month chart, month champions with win counts, milestones (club totals passing 1 000 / 2 500 / 5 000 / 10 000 … km, athletes reaching 1 000 / 2 500 / 5 000 km) and a hall of fame (longest, fastest, highest-climb activity).
+
+Everything is computed in the browser from the club `activities.json`; no extra files or config.
+
 ---
 
 ## Personal stats
