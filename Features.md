@@ -121,6 +121,21 @@ All computed client-side from `activities.json`.
 
 ---
 
+## Settings (config editor)
+
+(Short guide: [Settings](Settings).) `/strava/me/settings.html` edits `/etc/strava-leaderboard.conf`, `/etc/strava-my-activities.conf` and `/etc/healthsync-activities.conf` from the browser.
+
+- **Generated from the templates.** On every request the `/cgi-bin/config-edit` CGI parses the shipped `config.example`, `config-my.example` and `config-healthsync.example` (installed to `/usr/share/strava-config/`) into a schema — key, section, description (the comment block above the variable), type and default — and merges in the current values. Add a variable to a template and it appears on the page; the page itself never needs editing.
+- **Tags in the templates** (optional, in the comment block above a variable, or inline after it): `# @secret` / `# @public` (masked or never masked; without a tag, names containing SECRET, TOKEN, PASSW, COOKIE or API_KEY are treated as secrets), and `# @type: number | bool | date | text | select(a|b|c)` (drives the input control and server-side validation).
+- **Secrets** are never sent to the browser by the normal load; they show as "set / not set". Type a new value to replace one, or press 👁 to fetch the current value on demand.
+- **Hide sources you don't use.** Each source (club leaderboard, My Activities, HealthSync) has a checkbox. By default a source is shown only if its config differs from the untouched template (all are shown when none does); the choice is remembered in the browser.
+- **Safe writes.** Only changed keys are touched; the edit is done in place (comments and inline comments are kept), values are written as `KEY="value"` with backslash, double quote, dollar sign and backtick escaped, so nothing typed is ever executed, the result is checked with `sh -n`, the previous file is kept as `<conf>.bak`, and the file is replaced atomically with mode 600. Keys that are not in the template but exist in the file are listed under "Other". "✕" unsets a variable (comments the line out).
+- Saving a credential also deletes the cached session/token derived from the old one (cookie + CSRF cache, Strava `token.json`, Google `gdrive-token.json`), so the next run uses the new value.
+- Changes apply on the next sync run; each source has a "Run sync now" button.
+- Like the other CGIs there is **no authentication** (private LAN only). Because this page can read and write secrets, don't expose the router's web server to untrusted networks.
+
+---
+
 ## Data completeness
 
 A diagnostic page at `/strava/me/data-quality.html` (linked from the My Activities navigation bar).
@@ -341,3 +356,7 @@ When both a Magene FIT file and a HealthSync watch export cover the same ride (s
 - Merged record carries `dual_source: true` and a `magene_id` back-reference.
 
 For a standalone Magene activity (no matching watch record), distance is extracted directly from the FIT binary's odometer field — wheel-sensor accuracy. Falls back to GPS Haversine if the FIT doesn't contain usable odometer data.
+
+### Changing folders from Settings
+
+Folder options (`*_WEB_DIR`, `*_STATE_DIR`) are typed as paths. Changing one does **not** move existing data; the page warns about it under each path field. After saving, a banner lists each `old → new` change with an **Apply paths** button. It runs `strava-apply-paths` in the background: creates the new folders, fixes the `/www/strava` links, adds the state dirs to `/etc/sysupgrade.conf`, optionally copies the old data (only into an empty new folder; the old folder is never deleted) and optionally runs a sync. The old value is remembered on the router (`<conf>.paths-from`), so the browser cannot choose what gets copied. Reverting the value before applying drops the banner.

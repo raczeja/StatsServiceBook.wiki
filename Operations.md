@@ -21,6 +21,8 @@
 | **Bike service CGI (read/write)** | `http://<router-ip>/cgi-bin/bike-service` |
 | **Bike service data store** | `$STRAVA_MY_BIKE_DATA` (default `$STRAVA_MY_STATE_DIR/bike-service.json`) |
 | **Annual goals CGI (read/write)** | `http://<router-ip>/cgi-bin/ride-goals` |
+| **Settings page** | `http://<router-ip>/strava/me/settings.html` (see [Settings](Settings)) |
+| **Config editor CGI (read/write)** | `http://<router-ip>/cgi-bin/config-edit` (GET: schema + values, secrets masked; `?reveal=KEY&file=ID`: one value; POST JSON `{file,set,unset}`; `file` is `leaderboard`, `my` or `healthsync`) |
 | **Send email CGI** | `http://<router-ip>/cgi-bin/send-email` (POST JSON `{type, email_to?}` — triggers email in background; `email_to` overrides recipients) |
 | **Annual goals data store** | `$STRAVA_MY_GOALS_DATA` / `$HEALTHSYNC_GOALS_DATA` (default `$STATE_DIR/ride-goals.json`) |
 | **My activities JSON** | `http://<router-ip>/strava/me/activities.json` |
@@ -144,3 +146,5 @@ To run both side-by-side you would need to point them at different web directori
 ### CGI must be served
 
 The bike page saves through `/cgi-bin/bike-service`. uhttpd serves `/www/cgi-bin` as CGI out of the box and `install.sh` ensures it (`uci set uhttpd.main.cgi_prefix=/cgi-bin`). If you only `scp` the script instead of running the installer, confirm with `uci get uhttpd.main.cgi_prefix` (should print `/cgi-bin`).
+
+| Apply paths helper | `/usr/bin/strava-apply-paths` (no args = reconcile links/state dirs/sysupgrade.conf; `--job leaderboard\|my\|healthsync [--copy] [--sync]`); log `/tmp/strava-apply-paths.log`; status `GET /cgi-bin/config-edit?apply_status=1`; POST `{action:"apply",file,copy,sync}` |

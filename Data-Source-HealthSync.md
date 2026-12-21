@@ -46,6 +46,8 @@ Strava activity IDs are numeric; HealthSync IDs are date-based strings like `202
 
 ## Step 2 — Edit the config
 
+Open `http://<router-ip>/strava/me/settings.html` (or edit the file over SSH):
+
 ```sh
 vi /etc/healthsync-activities.conf
 ```
@@ -102,7 +104,7 @@ Google OAuth refresh tokens for apps in **Testing** mode expire after **7 days**
 
 When a token refresh fails, `healthsync-activities.sh` writes `drive-status.json` with `{"ok":false}` to the web dir and the My Activities dashboard shows a yellow **"Google Drive access expired"** banner.
 
-**To re-authorize:** repeat the OAuth Playground flow (Step D in [config-healthsync.example](../config-healthsync.example)) to get a new refresh token, then update `GOOGLE_REFRESH_TOKEN` in `/etc/healthsync-activities.conf` over SSH:
+**To re-authorize:** repeat the OAuth Playground flow (Step D in [config-healthsync.example](../config-healthsync.example)) to get a new refresh token, then paste it into `GOOGLE_REFRESH_TOKEN` on the Settings page (`/strava/me/settings.html`), or update `/etc/healthsync-activities.conf` over SSH:
 
 ```sh
 ssh root@192.168.1.1

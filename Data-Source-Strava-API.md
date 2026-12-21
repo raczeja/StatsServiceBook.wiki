@@ -50,6 +50,8 @@ curl -X POST https://www.strava.com/oauth/token \
 
 ### My Activities
 
+Easiest: the Settings page (`http://<router-ip>/strava/me/settings.html`). Or by hand:
+
 ```sh
 vi /etc/strava-my-activities.conf
 ```
@@ -65,6 +67,8 @@ STRAVA_REFRESH_TOKEN="def456..."
 Scope `activity:read` is required; use `activity:read_all` to include private activities. All other options are documented inline in [config-my.example](../config-my.example).
 
 ### Club leaderboard
+
+Settings page or by hand:
 
 ```sh
 vi /etc/strava-leaderboard.conf

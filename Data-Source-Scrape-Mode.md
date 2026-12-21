@@ -25,7 +25,7 @@ When your Strava API subscription lapses or you never had one.
 
 Sessions last approximately **30 days**. When the script says `STRAVA_SESSION_COOKIE has expired`, repeat this step.
 
-**2. Edit the config:**
+**2. Edit the config:** on the Settings page (`http://<router-ip>/strava/me/settings.html`), or by hand:
 
 ```sh
 vi /etc/strava-my-activities.conf
@@ -105,6 +105,8 @@ Scrape mode gives **real activity dates and Strava IDs**, and each run **refresh
 Sessions last approximately **30 days**. When the script says `STRAVA_SESSION_COOKIE has expired`, repeat this step.
 
 ### Step 2 — Update the config
+
+On the Settings page (`http://<router-ip>/strava/me/settings.html`), or by hand:
 
 ```sh
 vi /etc/strava-leaderboard.conf

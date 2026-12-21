@@ -48,6 +48,7 @@ TZ_POSIX="" sh /tmp/strava/install.sh               # don't change router timezo
 - Installs `strava-my-activities` to `/usr/bin/strava-my-activities`
 - Installs `healthsync-activities` to `/usr/bin/healthsync-activities`
 - Installs all HTML helper scripts to `/usr/bin/`
+- Installs the config templates to `/usr/share/strava-config/` and writes the Settings page (`/strava/me/settings.html`) so you can fill in credentials in the browser right after install
 - Drops config templates at `/etc/strava-leaderboard.conf`, `/etc/strava-my-activities.conf`, `/etc/healthsync-activities.conf`
 - Sets the router timezone to **Europe/Warsaw** (POSIX `CET-1CEST,M3.5.0,M10.5.0/3`, DST-aware)
 - Adds cron entries: leaderboard at **23:50**, my-activities at **23:55**, healthsync at **23:55** (Warsaw time), then (re)starts cron
@@ -91,7 +92,18 @@ HEALTHSYNC_BIKE_ASSIGN="/mnt/sda5/healthsync/bike-assignments.json"
 
 `uhttpd` only serves `/www`, so `install.sh` recreates the bridging symlinks under `/www/strava` on every run, and creates `HEALTHSYNC_STATE_DIR` if it does not exist. Re-run `install.sh` after changing any path.
 
-## Step 4 — Edit config and run once to verify
+## Step 4 — Configure and run once to verify
+
+**Recommended: use the Settings page (no file editing).** `install.sh` has already created the config files and the page. Open `http://<router-ip>/strava/me/settings.html`, fill in the credentials and options for the source(s) you use (untick unused sources to hide them), and save. Secrets are masked in the page but editable. All options from the config templates are listed automatically, including paths, email/SMTP and bike defaults. Only obtaining the credentials themselves (Strava API app/refresh token, session cookie, Google OAuth) happens outside the router — see the data-source guides; paste the results into the page. After changing a folder option, use **Apply paths**. Full guide: [Settings](Settings).
+
+Then run once to verify (or wait for cron):
+
+```sh
+strava-leaderboard
+strava-my-activities      # or: healthsync-activities
+```
+
+**Alternative: edit the files by hand.**
 
 **Club leaderboard:**
 
